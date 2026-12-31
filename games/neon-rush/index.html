@@ -872,7 +872,7 @@
     <button class="ghost" id="btnSaves" style="display:none;margin-bottom:10px">存 档 列 表</button>
     <button class="startbtn" id="btnStart">进 入 战 场</button>
     <button class="ghost" id="btnTouch">切换为触屏操作</button>
-    <a class="ghost linkbtn" href="../../index.html" target="_blank" rel="noopener noreferrer" id="ggHome">前 往 GG STUDIO 官 网</a>
+    <a class="ghost linkbtn" href="../../index.html" target="_blank" rel="noopener noreferrer">GG STUDIO · 官网</a>
     <div style="margin-top:8px;font-size:11px;color:#5f8fa5;text-align:center">触屏：右摇杆区外按住「瞄准」贴镜 · 「开火」连点扫射</div>
   </div>
 </div>
@@ -3918,6 +3918,9 @@ var WEAPONS = [
   {id:'tesla',   name:'T-8 电弧枪',  dmg:12, rps:14,   mag:60, auto:true,  spread:0.030, pellets:2, kick:0.003, reload:1.6,  color:0x6bd9ff, zoom:0,  range:80},
   {id:'slug',    name:'SL-1 破门锤', dmg:165,rps:0.9,  mag:4,  auto:false, spread:0.006, pellets:1, kick:0.045, reload:2.0,  color:0xff8a4a, zoom:0,  range:60},
   {id:'nailgun', name:'N-2 钉枪',    dmg:11, rps:17,   mag:70, auto:true,  spread:0.012, pellets:1, kick:0.002, reload:1.1,  color:0xb0c4d4, zoom:0,  range:90},
+  {id:'vp9',     name:'VP-9 顶置弹匣枪',dmg:18,rps:14, mag:50, auto:true,  spread:0.014, pellets:1, kick:0.004, reload:1.55, color:0x6bffb0, zoom:0,  range:130},
+  {id:'harpoon', name:'HR-4 鱼叉炮',dmg:190,rps:0.75, mag:1,  auto:false, spread:0.002, pellets:1, kick:0.055, reload:1.9,  color:0x7fd0ff, zoom:18, range:140},
+  {id:'handcannon',name:'HC-11 手炮',dmg:55, rps:4.5,  mag:10, auto:false, spread:0.006, pellets:1, kick:0.026, reload:1.6,  color:0xffb04a, zoom:0,  range:100},
   {id:'laser',   name:'LX-9 激光卡宾',dmg:17,rps:12.5, mag:55, auto:true,  spread:0.0015,pellets:1, kick:0.003, reload:1.4,  color:0xff4d8a, zoom:0,  range:220},
   {id:'knife',   name:'K-1 战术刀',  dmg:62, rps:2.8,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.02,  reload:0,    color:0xff7ab8, zoom:0,  range:2.9,  melee:true},
   {id:'katana',  name:'K-2 武士刀',  dmg:82, rps:2.1,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.018, reload:0,    color:0xff2d6f, zoom:0,  range:3.5,  melee:true},
@@ -3929,7 +3932,10 @@ var WEAPONS = [
   {id:'kunai',   name:'K-8 苦无',    dmg:55, rps:3.4,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.014, reload:0,    color:0x9be7ff, zoom:0,  range:2.0,  melee:true, swingT:0.20},
   {id:'machete', name:'K-9 开山砍刀',dmg:100,rps:1.9,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.032, reload:0,    color:0xffa23a, zoom:0,  range:3.0,  melee:true, swingT:0.36, swingHeavy:true},
   {id:'monoblade',name:'K-10 单分子刃',dmg:78,rps:2.6, mag:0,  auto:true,  spread:0,     pellets:1, kick:0.022, reload:0,    color:0x39f0ff, zoom:0,  range:3.2,  melee:true, swingT:0.24},
-  {id:'stunrod', name:'K-11 电磁棍', dmg:40, rps:4.6,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.016, reload:0,    color:0x6b8bff, zoom:0,  range:2.6,  melee:true, swingT:0.18, swingJitter:0.06}
+  {id:'stunrod', name:'K-11 电磁棍', dmg:40, rps:4.6,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.016, reload:0,    color:0x6b8bff, zoom:0,  range:2.6,  melee:true, swingT:0.18, swingJitter:0.06},
+  {id:'scythe',  name:'K-12 收割镰',  dmg:150,rps:1.1,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.045, reload:0,    color:0xc07bff, zoom:0,  range:3.6,  melee:true, swingT:0.50, swingHeavy:true},
+  {id:'talon',   name:'K-13 猛禽爪',  dmg:30, rps:7.2,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.006, reload:0,    color:0x2effc8, zoom:0,  range:1.9,  melee:true, swingT:0.13},
+  {id:'spear',   name:'K-14 长矛',    dmg:95, rps:2.2,  mag:0,  auto:true,  spread:0,     pellets:1, kick:0.030, reload:0,    color:0x9ad8ff, zoom:0,  range:3.8,  melee:true, swingT:0.30}
 ];
 
 
@@ -4485,6 +4491,7 @@ function buildGun(w){
 
   function mkHand(dir){
     var h = new THREE.Group();
+    h.name = 'hand';
     var chrome = std(0xc9d6e4, 0.96, 0.16);
     var chrome2 = std(0xa8b6c6, 0.95, 0.22);
     var glove  = PM('carbon', '#3a4149', '#59636f', 3, 3, 0.35, 0.42);
@@ -4756,6 +4763,336 @@ function buildGun(w){
     return {grip:[0.018, -H * 0.5 - 0.036, gz + 0.016, 0.20], sup:(L > 0.34 ? [-0.020, barY - H * 0.10, AN.underZ, 0.0] : [-0.032, -H * 0.5 - 0.006, gz - 0.02, 0.10])};
   }
 
+
+  // ==================== 专属枪模 ====================
+  // 每把枪一套独立结构，剪影互不复用
+  var CUSTOM_FIRE = {};
+
+  function cRail(z0, z1, y){
+    bx(0.032, 0.014, z0 - z1, darkM, 0, y, (z0 + z1) / 2);
+    var k = Math.max(4, Math.round((z0 - z1) / 0.026));
+    for(var r = 0; r < k; r++) bx(0.036, 0.009, 0.012, bodyM2, 0, y + 0.011, z0 - 0.014 - r * ((z0 - z1) / k));
+  }
+  function cGuard(x, y, z, len){
+    len = len || 0.048;
+    bx(0.008, 0.034, 0.009, darkM, x, y, z);
+    bx(0.008, 0.009, len, darkM, x, y - 0.017, z - len * 0.5);
+    bx(0.008, 0.024, 0.009, darkM, x, y + 0.005, z - len);
+    bx(0.004, 0.012, 0.007, blackM, x, y + 0.003, z - 0.014);
+  }
+
+  // ---- C-11 卡宾枪：无托（弹匣在握把后方）+ 全长导轨 + 一体护木 ----
+  CUSTOM_FIRE.carbine = function(){
+    var L = 0.46, H = 0.078, W = 0.056, B = 0.22, RR = 0.011;
+    var backZ = 0.105, frontZ = backZ - L, midZ = (backZ + frontZ) / 2;
+    var barY = -H * 0.06, railY = H * 0.5 + 0.006, mz = frontZ - B;
+    // 机匣
+    bx(W, H * 0.66, L, bodyM, 0, 0, midZ);
+    bx(W * 0.90, H * 0.22, L * 0.94, bodyM2, 0, H * 0.40, midZ);
+    bx(W * 1.06, H * 0.08, L * 0.90, darkM, 0, -H * 0.30, midZ);
+    // 无托特征：贴腮板 + 尾部缓冲垫
+    bx(W * 0.80, H * 0.24, 0.10, darkM, 0, H * 0.50, backZ - 0.055);
+    bx(W * 1.00, H * 0.80, 0.026, PM('carbon', '#1b2027', '#2c333d', 2, 2, 0.35, 0.7), 0, 0, backZ + 0.004);
+    bx(W * 0.56, H * 0.30, 0.024, darkM, 0, -H * 0.28, backZ + 0.018);
+    // 一体护木 + 斜切散热槽
+    var hgZ0 = frontZ, hgZ1 = frontZ + L * 0.44;
+    bx(W * 0.96, H * 0.50, hgZ1 - hgZ0, bodyM2, 0, barY + H * 0.02, (hgZ0 + hgZ1) / 2);
+    for(var i = 0; i < 3; i++){
+      var sl = bx(W * 1.04, 0.008, 0.062, darkM, 0, barY + H * 0.05, hgZ0 + 0.055 + i * 0.055);
+      sl.rotation.x = -0.62;
+    }
+    cRail(backZ - 0.01, frontZ + 0.02, railY);
+    // 枪管 + 双室制退器
+    barZ(RR, RR * 0.96, B, steelM, 0, barY, frontZ - B / 2);
+    bx(0.042, H * 0.30, 0.070, darkM, 0, barY, mz + 0.036);
+    for(i = 0; i < 3; i++) bx(0.046, H * 0.10, 0.011, blackM, 0, barY, mz + 0.016 + i * 0.019);
+    torus(0.019, 0.005, steelM, 0, barY, mz + 0.002, 0, 0, 0);
+    // 弹匣在握把后方
+    var gz = backZ - L * 0.34, magZ = backZ - L * 0.13;
+    bx(W * 0.70, 0.100, 0.056, bodyM2, 0, -H * 0.66, magZ, 0.20);
+    bx(W * 0.76, 0.014, 0.064, steelM, 0, -H * 0.66 - 0.052, magZ - 0.014, 0.20);
+    bx(W * 1.02, 0.008, 0.058, darkM, 0, -H * 0.42, magZ + 0.012);
+    // 握把 + 扳机
+    bx(0.032, 0.100, 0.048, PM('carbon', '#1d222a', '#333b46', 2, 3, 0.3, 0.62), 0, -H * 0.60, gz, 0.16);
+    cGuard(0.0, -H * 0.46, gz - 0.020);
+    // 侧拉机柄 + 折叠前握把
+    bx(0.011, 0.014, 0.052, steelM, W * 0.56, H * 0.14, backZ - L * 0.42);
+    bx(0.024, 0.056, 0.030, darkM, 0, barY - H * 0.44, hgZ0 + 0.035, 0.26);
+    // 霓虹线 + 铭牌
+    bx(0.004, 0.007, L * 0.44, glowM, W * 0.5 + 0.002, -H * 0.14, midZ);
+    bx(0.004, 0.007, L * 0.44, glowM, -W * 0.5 - 0.002, -H * 0.14, midZ);
+    decal('C-11', '#cfefff', 0.10, 0.028, -W * 0.5 - 0.003, -H * 0.02, midZ - 0.02, -1);
+    AN.mz = mz; AN.barY = barY; AN.railY = railY; AN.railZ = (backZ - 0.01 + frontZ + 0.02) / 2;
+    AN.magZ = magZ; AN.magY = -H * 0.66; AN.underZ = hgZ1;
+    AN.backZ = backZ; AN.W = W; AN.H = H; AN.L = L; AN.melee = false;
+    g.userData.sightLocal = new THREE.Vector3(0, railY + 0.030, AN.railZ);
+    return {grip:[0.016, -H * 0.60 - 0.048, gz, 0.16],
+            sup:[-0.018, barY - H * 0.16, hgZ0 + 0.050, 0.0]};
+  };
+
+  // ---- V-7 冲锋枪：方正机匣 + 弹匣穿握把 + 折叠钢丝托 ----
+  CUSTOM_FIRE.smg = function(){
+    var L = 0.34, H = 0.074, W = 0.060, B = 0.12, RR = 0.010;
+    var backZ = 0.105, frontZ = backZ - L, midZ = (backZ + frontZ) / 2;
+    var barY = -H * 0.02, railY = H * 0.5 + 0.005, mz = frontZ - B;
+    bx(W, H * 0.62, L, bodyM, 0, 0, midZ);
+    bx(W * 0.92, H * 0.24, L * 0.96, bodyM2, 0, H * 0.38, midZ);
+    bx(W * 1.08, H * 0.06, L * 0.98, darkM, 0, H * 0.16, midZ);
+    // 弹匣穿握把
+    var gz = backZ - L * 0.42;
+    bx(W * 0.52, 0.140, 0.048, bodyM2, 0, -H * 0.56 - 0.068, gz);
+    bx(W * 0.58, 0.013, 0.056, steelM, 0, -H * 0.56 - 0.140, gz);
+    bx(0.036, 0.100, 0.056, PM('carbon', '#1d222a', '#333b46', 2, 3, 0.3, 0.62), 0, -H * 0.56, gz, 0.10);
+    cGuard(0.0, -H * 0.40, gz - 0.026);
+    // 粗散热套筒
+    barZ(0.020, 0.020, B + 0.05, steelM, 0, barY, frontZ - (B + 0.05) / 2 + 0.02);
+    for(var i = 0; i < 4; i++) bx(0.046, 0.008, 0.014, darkM, 0, barY + 0.017, frontZ - 0.03 - i * 0.028);
+    torus(0.024, 0.005, steelM, 0, barY, mz + 0.006, 0, 0, 0);
+    // 折叠钢丝托（两根细杆 + 托板）
+    bx(0.011, 0.011, 0.16, steelM, 0.030, H * 0.02, backZ + 0.080, -0.08);
+    bx(0.011, 0.011, 0.16, steelM, -0.030, H * 0.02, backZ + 0.080, -0.08);
+    bx(W * 0.76, H * 0.46, 0.024, steelM, 0, H * 0.10, backZ + 0.160, -0.08);
+    // 仅后半段短导轨 + 机械瞄
+    cRail(backZ - 0.01, midZ + 0.02, railY);
+    bx(0.010, 0.028, 0.012, darkM, 0, H * 0.44, midZ - 0.005);
+    // 垂直前握把
+    bx(0.026, 0.060, 0.032, darkM, 0, barY - H * 0.44, frontZ + 0.052, 0.10);
+    // 抛壳口 + 霓虹线
+    bx(0.006, 0.022, 0.056, blackM, W * 0.5 - 0.001, H * 0.10, midZ + 0.02);
+    bx(0.004, 0.007, L * 0.54, glowM, W * 0.5 + 0.002, -H * 0.10, midZ);
+    bx(0.004, 0.007, L * 0.54, glowM, -W * 0.5 - 0.002, -H * 0.10, midZ);
+    decal('V-7', '#cfefff', 0.08, 0.026, -W * 0.5 - 0.003, -H * 0.04, midZ - 0.02, -1);
+    AN.mz = mz; AN.barY = barY; AN.railY = railY; AN.railZ = (backZ - 0.01) * 0.6 + (midZ + 0.02) * 0.4;
+    AN.magZ = gz; AN.magY = -H * 0.56; AN.underZ = frontZ + 0.055;
+    AN.backZ = backZ; AN.W = W; AN.H = H; AN.L = L; AN.melee = false;
+    g.userData.sightLocal = new THREE.Vector3(0, railY + 0.030, AN.railZ);
+    return {grip:[0.014, -H * 0.56 - 0.028, gz + 0.026, 0.10],
+            sup:[-0.016, barY - H * 0.50, frontZ + 0.056, 0.10]};
+  };
+
+  // ---- P-9 手枪：击针式套筒 + 前后防滑纹 + 下导轨 ----
+  CUSTOM_FIRE.pistol = function(){
+    var L = 0.28, H = 0.070, W = 0.050, B = 0.020, RR = 0.009;
+    var backZ = 0.105, frontZ = backZ - L, midZ = (backZ + frontZ) / 2;
+    var barY = H * 0.18, mz = frontZ - B;
+    // 套筒
+    bx(W, H * 0.40, L * 0.99, bodyM2, 0, H * 0.22, midZ);
+    bx(W * 1.02, H * 0.06, L * 0.96, darkM, 0, H * 0.06, midZ);
+    for(var i = 0; i < 5; i++){
+      bx(W * 1.04, H * 0.30, 0.006, blackM, 0, H * 0.22, backZ - 0.026 - i * 0.012);
+      bx(W * 1.04, H * 0.30, 0.006, blackM, 0, H * 0.22, frontZ + 0.052 + i * 0.011);
+    }
+    // 枪身 + 下导轨
+    bx(W * 0.92, H * 0.30, L * 0.80, bodyM, 0, -H * 0.04, midZ - 0.012);
+    for(i = 0; i < 3; i++) bx(0.024, 0.008, 0.010, darkM, 0, -H * 0.20, midZ - 0.055 - i * 0.020);
+    // 斜握把 + 弹匣底板
+    var gz = backZ - L * 0.26;
+    bx(W * 0.86, H * 0.84, 0.054, PM('carbon', '#1a1f26', '#2f3742', 2, 4, 0.3, 0.66), 0, -H * 0.56, gz, 0.22);
+    bx(W * 0.90, H * 0.09, 0.050, steelM, 0, -H * 0.94, gz + 0.014, 0.22);
+    for(i = 0; i < 3; i++) bx(W * 0.90, 0.005, 0.010, blackM, 0, -H * 0.46 - i * 0.020, gz + 0.002, 0.24);
+    cGuard(0.0, -H * 0.28, gz - 0.028, 0.040);
+    // 照门 + 准星
+    bx(0.026, 0.010, 0.012, darkM, 0, H * 0.44, backZ - L * 0.09);
+    bx(0.008, 0.003, 0.006, glowM, 0, H * 0.465, backZ - L * 0.09);
+    bx(0.009, 0.012, 0.010, steelM, 0, H * 0.40, frontZ + 0.038);
+    // 枪口 + 霓虹线
+    barZ(RR, RR, B + 0.024, steelM, 0, barY, frontZ - (B + 0.024) / 2 + 0.012);
+    torus(0.013, 0.004, steelM, 0, barY, mz + 0.004, 0, 0, 0);
+    bx(0.004, 0.005, L * 0.50, glowM, W * 0.5 + 0.002, H * 0.04, midZ);
+    bx(0.004, 0.005, L * 0.50, glowM, -W * 0.5 - 0.002, H * 0.04, midZ);
+    AN.mz = mz; AN.barY = barY; AN.railY = H * 0.44; AN.railZ = midZ;
+    AN.magZ = gz; AN.magY = -H * 0.90; AN.underZ = midZ;
+    AN.backZ = backZ; AN.W = W; AN.H = H; AN.L = L; AN.melee = false;
+    g.userData.sightLocal = new THREE.Vector3(0, H * 0.46, AN.railZ);
+    return {grip:[0.012, -H * 0.62, gz + 0.028, 0.24], sup:null};
+  };
+
+  // ---- M-90 狙击枪：重枪管 + 多室制退器 + 栓柄 + 骨架托 + 细长镜 ----
+  CUSTOM_FIRE.sniper = function(){
+    var L = 0.60, H = 0.072, W = 0.054, B = 0.34, RR = 0.0135;
+    var backZ = 0.105, frontZ = backZ - L, midZ = (backZ + frontZ) / 2;
+    var barY = 0, railY = H * 0.30, mz = frontZ - B;
+    // 底盘 + 后机匣
+    bx(W * 0.90, H * 0.50, L * 0.99, bodyM, 0, 0, midZ);
+    bx(W * 0.96, H * 0.58, 0.150, bodyM2, 0, 0, backZ - 0.075);
+    bx(W * 1.02, H * 0.08, L * 0.80, darkM, 0, -H * 0.26, midZ - 0.02);
+    // 重枪管
+    barZ(RR, RR * 0.96, B, steelM, 0, barY, frontZ - B / 2);
+    for(var i = 0; i < 3; i++) torus(RR * 1.3, 0.004, darkM, 0, barY, mz + 0.085 + i * 0.028, 0, Math.PI / 2, 0);
+    // 多室制退器
+    bx(0.040, 0.034, 0.080, darkM, 0, barY, mz + 0.050);
+    for(i = 0; i < 3; i++){
+      bx(0.046, 0.036, 0.006, steelM, 0, barY, mz + 0.026 + i * 0.023);
+      bx(0.006, 0.022, 0.014, blackM, 0.023, barY, mz + 0.036 + i * 0.023);
+      bx(0.006, 0.022, 0.014, blackM, -0.023, barY, mz + 0.036 + i * 0.023);
+    }
+    torus(0.021, 0.005, steelM, 0, barY, mz + 0.004, 0, 0, 0);
+    // 栓柄（右上）+ 抛壳口
+    tube(0.007, 0.080, steelM, 0.030, H * 0.10, backZ - 0.20);
+    add(new THREE.SphereGeometry(0.013, 8, 6), steelM, 0.068, H * 0.10, backZ - 0.20);
+    bx(0.006, 0.022, 0.058, blackM, W * 0.5 - 0.001, H * 0.12, backZ - 0.26);
+    // 骨架拇指孔托（从后机匣向后延伸）
+    bx(W * 0.66, H * 0.20, 0.19, bodyM, 0, H * 0.14, backZ + 0.105);
+    bx(W * 0.62, H * 0.22, 0.19, bodyM, 0, -H * 0.30, backZ + 0.105);
+    bx(W * 0.64, H * 0.56, 0.036, bodyM2, 0, -H * 0.08, backZ + 0.195);
+    bx(W * 0.74, H * 0.94, 0.024, steelM, 0, -H * 0.08, backZ + 0.220);
+    // 握把 + 扳机 + 短弹匣
+    var gz = backZ - L * 0.19;
+    bx(0.032, 0.092, 0.048, PM('carbon', '#1d222a', '#333b46', 2, 3, 0.3, 0.62), 0, -H * 0.62, gz, 0.20);
+    cGuard(0.0, -H * 0.44, gz - 0.024, 0.044);
+    bx(W * 0.58, 0.062, 0.044, darkM, 0, -H * 0.50, gz - 0.055);
+    // 细长镜（两个镜环把镜筒和机匣连起来）
+    var sy = railY + 0.046;
+    barZ(0.023, 0.023, 0.30, bodyM2, 0, sy, midZ + 0.02);
+    barZ(0.028, 0.028, 0.032, steelM, 0, sy, midZ + 0.150);
+    barZ(0.031, 0.031, 0.030, steelM, 0, sy, midZ - 0.120);
+    torus(0.026, 0.005, darkM, 0, sy, midZ + 0.070, 0, 0, 0);
+    torus(0.026, 0.005, darkM, 0, sy, midZ - 0.050, 0, 0, 0);
+    bx(0.020, 0.048, 0.020, bodyM2, 0, railY + 0.022, midZ + 0.070);
+    bx(0.020, 0.048, 0.020, bodyM2, 0, railY + 0.022, midZ - 0.050);
+    cRail(backZ - 0.05, midZ - 0.14, railY);
+    bx(0.016, 0.018, 0.026, darkM, 0, sy + 0.032, midZ + 0.010);
+    // 两脚架
+    bx(0.016, 0.115, 0.016, bodyM2, -0.058, barY - 0.100, frontZ + 0.070, 0, 0, 0.42);
+    bx(0.016, 0.115, 0.016, bodyM2, 0.058, barY - 0.100, frontZ + 0.070, 0, 0, -0.42);
+    bx(0.026, 0.010, 0.032, steelM, -0.090, barY - 0.158, frontZ + 0.070);
+    bx(0.026, 0.010, 0.032, steelM, 0.090, barY - 0.158, frontZ + 0.070);
+    // 霓虹细线 + 铭牌
+    bx(0.003, 0.005, L * 0.46, glowM, W * 0.45, -H * 0.10, midZ);
+    bx(0.003, 0.005, L * 0.46, glowM, -W * 0.45, -H * 0.10, midZ);
+    decal('M-90', '#cfefff', 0.09, 0.024, -W * 0.45 - 0.003, H * 0.05, midZ - 0.06, -1);
+    AN.mz = mz; AN.barY = barY; AN.railY = sy; AN.railZ = midZ + 0.01;
+    AN.magZ = gz - 0.055; AN.magY = -H * 0.50; AN.underZ = frontZ + 0.07;
+    AN.backZ = backZ; AN.W = W; AN.H = H; AN.L = L; AN.melee = false;
+    g.userData.sightLocal = new THREE.Vector3(0, sy + 0.020, midZ + 0.02);
+    return {grip:[0.014, -H * 0.62 - 0.030, gz + 0.026, 0.20],
+            sup:[-0.018, barY - H * 0.22, frontZ + 0.075, 0.0]};
+  };
+
+  // ---- VP-9：顶部横躺弹匣 + 拇指孔握把环（P90 剪影）----
+  CUSTOM_FIRE.vp9 = function(){
+    var L = 0.40, H = 0.070, W = 0.058, B = 0.09, RR = 0.010;
+    var backZ = 0.105, frontZ = backZ - L, midZ = (backZ + frontZ) / 2;
+    var barY = -H * 0.02, railY = H * 0.5 + 0.014, mz = frontZ - B;
+    bx(W, H * 0.46, L, bodyM, 0, 0, midZ);
+    bx(W * 0.90, H * 0.16, L * 0.92, bodyM2, 0, H * 0.30, midZ);
+    // 顶置弹匣（暗材质 + 两条霓虹边）
+    var magY = H * 0.46;
+    bx(W * 1.08, 0.030, L * 0.46, bodyM2, 0, magY, backZ - L * 0.24);
+    bx(0.006, 0.008, L * 0.44, steelM, W * 0.55, magY + 0.010, backZ - L * 0.24);
+    bx(0.006, 0.008, L * 0.44, steelM, -W * 0.55, magY + 0.010, backZ - L * 0.24);
+    bx(0.030, 0.034, 0.026, darkM, 0, magY, backZ - L * 0.48);
+    torus(0.024, 0.006, darkM, 0, magY, backZ - L * 0.02, 0, 0, 0);
+    // 拇指孔握把环（前后立柱 + 下横梁，中间留孔）
+    var pf = backZ - L * 0.26, pr = backZ - L * 0.50;
+    bx(0.034, H * 0.60, 0.034, PM('carbon', '#1d222a', '#333b46', 2, 3, 0.3, 0.62), 0, -H * 0.38, pf);
+    bx(0.034, H * 0.56, 0.032, PM('carbon', '#1d222a', '#333b46', 2, 3, 0.3, 0.62), 0, -H * 0.36, pr);
+    bx(0.030, H * 0.20, (pf - pr) + 0.030, darkM, 0, -H * 0.80, (pf + pr) / 2);
+    bx(0.030, H * 0.10, (pf - pr) + 0.030, darkM, 0, -H * 0.10, (pf + pr) / 2);
+    cGuard(0.0, -H * 0.18, pf + 0.010, 0.036);
+    // 短枪管 + 前端护罩
+    barZ(RR, RR, B + 0.035, steelM, 0, barY, frontZ - (B + 0.035) / 2 + 0.02);
+    bx(0.046, H * 0.26, 0.075, darkM, 0, barY + 0.004, frontZ + 0.045);
+    torus(0.019, 0.005, steelM, 0, barY, mz + 0.006, 0, 0, 0);
+    // 下斜抛壳口
+    bx(0.026, 0.028, 0.062, blackM, W * 0.34, -H * 0.26, midZ - 0.070, 0.5);
+    // 短导轨 + 霓虹线
+    bx(0.010, 0.020, 0.012, darkM, 0, H * 0.26, frontZ + 0.060);
+    bx(0.026, 0.012, 0.014, darkM, 0, H * 0.24, midZ + 0.010);
+    bx(0.004, 0.006, L * 0.44, glowM, W * 0.5 + 0.002, -H * 0.06, midZ);
+    bx(0.004, 0.006, L * 0.44, glowM, -W * 0.5 - 0.002, -H * 0.06, midZ);
+    decal('VP-9', '#cfefff', 0.08, 0.024, -W * 0.5 - 0.003, -H * 0.02, midZ + 0.03, -1);
+    AN.mz = mz; AN.barY = barY; AN.railY = railY;
+    AN.railZ = (backZ - 0.02) * 0.6 + (midZ + 0.04) * 0.4;
+    AN.magZ = backZ - L * 0.24; AN.magY = magY; AN.underZ = frontZ + 0.05;
+    AN.backZ = backZ; AN.W = W; AN.H = H; AN.L = L; AN.melee = false;
+    g.userData.sightLocal = new THREE.Vector3(0, railY + 0.030, AN.railZ);
+    return {grip:[0.014, -H * 0.40 - 0.028, pf + 0.014, 0.10],
+            sup:[-0.014, -H * 0.38 - 0.026, pr - 0.010, -0.10]};
+  };
+
+  // ---- HR-4 鱼叉炮：整根粗管 + 三叉倒钩 + 侧绳盘 + 下挂气瓶 ----
+  CUSTOM_FIRE.harpoon = function(){
+    var L = 0.44, H = 0.080, W = 0.050, B = 0.40, RR = 0.024;
+    var backZ = 0.105, frontZ = backZ - L, midZ = (backZ + frontZ) / 2;
+    var barY = H * 0.06, railY = H * 0.5 - 0.022, mz = frontZ - B;
+    // 主压力管：从尾部一直通到叉头
+    barZ(RR, RR * 0.96, (backZ - mz) + 0.02, steelM, 0, barY, (backZ + mz) / 2 + 0.01);
+    bx(W, H * 0.44, L * 0.34, bodyM, 0, barY - H * 0.04, backZ - L * 0.17);
+    bx(W * 1.02, H * 0.08, L * 0.30, darkM, 0, barY - H * 0.24, backZ - L * 0.17);
+    // 三叉倒钩叉头
+    barZ(0.009, 0.009, 0.150, steelM, 0, barY, mz + 0.055);
+    bx(0.007, 0.018, 0.110, steelM, 0.030, barY, mz + 0.070, 0, 0, 0.45);
+    bx(0.007, 0.018, 0.110, steelM, -0.030, barY, mz + 0.070, 0, 0, -0.45);
+    bx(0.012, 0.007, 0.070, steelM, 0.040, barY, mz + 0.020, 0, 0, 0.85);
+    bx(0.012, 0.007, 0.070, steelM, -0.040, barY, mz + 0.020, 0, 0, -0.85);
+    torus(0.030, 0.007, darkM, 0, barY, mz + 0.110, 0, 0, 0);
+    torus(0.027, 0.005, glowM, 0, barY, mz + 0.005, 0, 0, 0);
+    // 侧置绳盘
+    add(new THREE.CylinderGeometry(0.034, 0.034, 0.015, 18), bodyM2, W * 0.58, -H * 0.10, backZ - L * 0.30, 0, 0, Math.PI / 2);
+    torus(0.029, 0.006, steelM, W * 0.58, -H * 0.10, backZ - L * 0.30, 0, Math.PI / 2, 0);
+    torus(0.018, 0.005, glowM, W * 0.58, -H * 0.10, backZ - L * 0.30, 0, Math.PI / 2, 0);
+    // 下挂高压气瓶
+    barZ(0.018, 0.018, 0.170, bodyM2, 0, barY - H * 0.48, backZ - L * 0.30);
+    add(new THREE.SphereGeometry(0.018, 10, 8), steelM, 0, barY - H * 0.48, backZ - L * 0.38);
+    torus(0.020, 0.004, glowM, 0, barY - H * 0.48, backZ - L * 0.21, 0, 0, 0);
+    // 肩托 + 握把 + 护圈
+    bx(W * 0.92, H * 0.58, 0.150, bodyM, 0, barY - H * 0.10, backZ + 0.075);
+    bx(W * 0.96, H * 0.78, 0.026, darkM, 0, barY - H * 0.08, backZ + 0.152);
+    var gz = backZ - L * 0.22;
+    bx(0.036, 0.100, 0.050, PM('carbon', '#1d222a', '#333b46', 2, 3, 0.3, 0.62), 0, barY - H * 0.66, gz, 0.18);
+    cGuard(0.0, barY - H * 0.42, gz - 0.026, 0.044);
+    // 顶部导轨 + 霓虹线
+    cRail(backZ - 0.03, midZ + 0.02, railY);
+    bx(0.004, 0.006, L * 0.40, glowM, W * 0.5 + 0.002, barY - H * 0.08, midZ);
+    bx(0.004, 0.006, L * 0.40, glowM, -W * 0.5 - 0.002, barY - H * 0.08, midZ);
+    AN.mz = mz + 0.15; AN.barY = barY; AN.railY = railY; AN.railZ = midZ;
+    AN.magZ = gz - 0.02; AN.magY = barY - H * 0.50; AN.underZ = backZ - L * 0.30;
+    AN.backZ = backZ; AN.W = W; AN.H = H; AN.L = L; AN.melee = false;
+    g.userData.sightLocal = new THREE.Vector3(0, railY + 0.030, AN.railZ);
+    return {grip:[0.014, barY - H * 0.66 - 0.030, gz + 0.024, 0.18],
+            sup:[-0.018, barY - H * 0.52, backZ - L * 0.34, 0.0]};
+  };
+
+  // ---- HC-11 手炮：超宽套筒 + 方箱制退器 + 双排长弹匣 + 外露击锤 ----
+  CUSTOM_FIRE.handcannon = function(){
+    var L = 0.30, H = 0.082, W = 0.062, B = 0.040, RR = 0.014;
+    var backZ = 0.105, frontZ = backZ - L, midZ = (backZ + frontZ) / 2;
+    var barY = H * 0.14, mz = frontZ - B;
+    bx(W, H * 0.42, L * 0.99, bodyM2, 0, H * 0.22, midZ);
+    bx(W * 1.06, H * 0.06, L * 0.94, darkM, 0, H * 0.08, midZ);
+    bx(W * 0.94, H * 0.30, L * 0.88, bodyM, 0, -H * 0.04, midZ - 0.008);
+    // 方箱制退器
+    bx(W * 1.10, H * 0.44, 0.080, darkM, 0, H * 0.18, mz + 0.040);
+    for(var i = 0; i < 3; i++) bx(W * 1.14, H * 0.14, 0.012, blackM, 0, H * 0.18, mz + 0.016 + i * 0.023);
+    barZ(RR, RR * 0.9, B + 0.02, steelM, 0, barY, frontZ - (B + 0.02) / 2 + 0.01);
+    // 双排长弹匣 + 握把
+    var gz = backZ - L * 0.28;
+    bx(W * 0.68, 0.115, 0.056, bodyM2, 0, -H * 0.66, gz, 0.14);
+    bx(W * 0.74, 0.013, 0.064, steelM, 0, -H * 0.66 - 0.058, gz - 0.010, 0.14);
+    bx(0.038, 0.100, 0.062, PM('carbon', '#1a1f26', '#2f3742', 2, 4, 0.3, 0.66), 0, -H * 0.60, gz + 0.004, 0.14);
+    cGuard(0.0, -H * 0.32, gz - 0.014, 0.036);
+    for(i = 0; i < 3; i++) bx(0.026, 0.008, 0.010, darkM, 0, -H * 0.20, midZ - 0.045 - i * 0.020);
+    // 外露击锤 + 瞄具 + 顶部导轨
+    bx(0.022, 0.026, 0.016, steelM, 0, H * 0.18, backZ - 0.004, -0.4);
+    bx(0.030, 0.010, 0.012, darkM, 0, H * 0.46, backZ - L * 0.09);
+    bx(0.009, 0.014, 0.012, steelM, 0, H * 0.44, frontZ + 0.055);
+    cRail(backZ - 0.02, midZ + 0.02, H * 0.5 - 0.003);
+    // 防滑纹 + 霓虹线 + 铭牌
+    for(i = 0; i < 4; i++){
+      bx(W * 1.03, H * 0.34, 0.006, blackM, 0, H * 0.22, backZ - 0.020 - i * 0.011);
+      bx(W * 1.03, H * 0.34, 0.006, blackM, 0, H * 0.22, frontZ + 0.090 + i * 0.010);
+    }
+    bx(0.004, 0.006, L * 0.52, glowM, W * 0.5 + 0.002, H * 0.02, midZ);
+    bx(0.004, 0.006, L * 0.52, glowM, -W * 0.5 - 0.002, H * 0.02, midZ);
+    decal('HC-11', '#ffd9a0', 0.09, 0.026, -W * 0.5 - 0.003, H * 0.05, midZ + 0.01, -1);
+    AN.mz = mz + 0.085; AN.barY = H * 0.18; AN.railY = H * 0.5 + 0.010; AN.railZ = midZ;
+    AN.magZ = gz; AN.magY = -H * 0.72; AN.underZ = midZ;
+    AN.backZ = backZ; AN.W = W; AN.H = H; AN.L = L; AN.melee = false;
+    g.userData.sightLocal = new THREE.Vector3(0, H * 0.5 + 0.030, AN.railZ);
+    return {grip:[0.014, -H * 0.66 - 0.030, gz + 0.026, 0.16], sup:null};
+  };
+
   // ---- 近战 ----
   var MSPEC = {
     knife:   {len:0.30, bw:0.020, bt:0.007, grip:0.11, col:0xff7ab8, kind:'blade'},
@@ -4768,7 +5105,10 @@ function buildGun(w){
     kunai:   {len:0.20, bw:0.018, bt:0.008, grip:0.09, col:0x9be7ff, kind:'kunai'},
     machete: {len:0.44, bw:0.030, bt:0.010, grip:0.13, col:0xffa23a, kind:'machete'},
     monoblade:{len:0.52, bw:0.016, bt:0.006, grip:0.15, col:0x39f0ff, kind:'mono'},
-    stunrod: {len:0.44, bw:0.016, bt:0.016, grip:0.17, col:0x6b8bff, kind:'rod'}
+    stunrod: {len:0.44, bw:0.016, bt:0.016, grip:0.17, col:0x6b8bff, kind:'rod'},
+    scythe:  {len:0.66, bw:0.055, bt:0.012, grip:0.46, col:0xc07bff, kind:'scythe'},
+    talon:   {len:0.26, bw:0.014, bt:0.010, grip:0.09, col:0x2effc8, kind:'talon'},
+    spear:   {len:0.80, bw:0.030, bt:0.012, grip:0.46, col:0x9ad8ff, kind:'spear'}
   };
 
   function buildMelee(){
@@ -4779,11 +5119,13 @@ function buildGun(w){
     var ringM  = ACC(S.col, 1.4);
     var gl = S.grip, len = S.len;
 
-    // 刀柄
-    barZ(0.017, 0.019, gl, wrapM, 0, 0, gl * 0.5);
-    torus(0.020, 0.004, ringM, 0, 0, 0.012, 0, 0, 0);
-    torus(0.020, 0.004, ringM, 0, 0, gl - 0.012, 0, 0, 0);
-    bx(0.030, 0.030, 0.012, darkM, 0, 0, -0.004);
+    // 刀柄（长柄类武器自带柄身，不走这套短柄）
+    if(S.kind !== 'scythe' && S.kind !== 'spear' && S.kind !== 'talon'){
+      barZ(0.017, 0.019, gl, wrapM, 0, 0, gl * 0.5);
+      torus(0.020, 0.004, ringM, 0, 0, 0.012, 0, 0, 0);
+      torus(0.020, 0.004, ringM, 0, 0, gl - 0.012, 0, 0, 0);
+      bx(0.030, 0.030, 0.012, darkM, 0, 0, -0.004);
+    }
 
     if(S.kind === 'axe'){
       barZ(0.016, 0.016, S.grip, wrapM, 0, 0, S.grip * 0.5);
@@ -4804,6 +5146,58 @@ function buildGun(w){
       barZ(0.016, 0.016, len, steelM, 0, 0, -len * 0.5);
       for(var i2 = 0; i2 < 4; i2++) torus(0.026, 0.005, ringM, 0, 0, -0.05 - i2 * 0.09, 0, 0, 0);
       add(new THREE.SphereGeometry(0.026, 10, 8), ringM, 0, 0, -len - 0.02);
+    }else if(S.kind === 'scythe'){
+      // K-12 收割镰：长柄 + 向前下方弯出的大弧刃 + 反向小钩
+      var hl = 0.80;
+      barZ(0.020, 0.016, hl, wrapM, 0, 0, 0.26 - hl / 2);
+      barZ(0.017, 0.017, 0.09, steelM, 0, 0, -0.56);
+      torus(0.023, 0.005, ringM, 0, 0, 0.24, 0, 0, 0);
+      torus(0.022, 0.005, ringM, 0, 0, -0.20, 0, 0, 0);
+      var pz = -0.58, py = 0.0;
+      for(var si = 0; si < 7; si++){
+        var aa = 0.24 + si * 0.23, seg = 0.135 - si * 0.012;
+        pz -= Math.cos(aa) * seg * 0.5;
+        py -= Math.sin(aa) * seg * 0.5;
+        bx(0.018 - si * 0.001, 0.032 - si * 0.003, seg, bladeM, 0, py, pz, -aa);
+        bx(0.004, 0.004, seg * 0.94, edgeM, 0, py - Math.cos(aa) * 0.015, pz - Math.sin(aa) * 0.015, -aa);
+        pz -= Math.cos(aa) * seg * 0.5;
+        py -= Math.sin(aa) * seg * 0.5;
+      }
+      bx(0.010, 0.024, 0.030, bladeM, 0, py - 0.008, pz - 0.010, -0.5);
+      // 反钩（靠柄根向上翘）
+      bx(0.009, 0.016, 0.075, bladeM, 0, 0.045, -0.50, 1.0);
+      bx(0.004, 0.004, 0.070, edgeM, 0, 0.051, -0.503, 1.0);
+    }else if(S.kind === 'talon'){
+      // K-13 猛禽爪：手背护板 + 三根往下弯的爪刃
+      bx(0.062, 0.040, 0.052, PM('carbon', '#141920', '#2b3340', 2, 2, 0.4, 0.6), 0, -0.010, 0.024);
+      bx(0.064, 0.006, 0.048, ringM, 0, 0.010, 0.024);
+      for(var ci = 0; ci < 3; ci++){
+        var cx = (ci - 1) * 0.022;
+        var cz = 0.004, cy = 0.010;
+        for(var cj = 0; cj < 3; cj++){
+          var ca = 0.34 + cj * 0.40, cseg = 0.078 - cj * 0.006;
+          cz -= Math.cos(ca) * cseg * 0.5;
+          cy -= Math.sin(ca) * cseg * 0.5;
+          bx(0.011, 0.014, cseg, bladeM, cx, cy, cz, -ca);
+          bx(0.003, 0.003, cseg * 0.9, edgeM, cx, cy - Math.cos(ca) * 0.009, cz - Math.sin(ca) * 0.009, -ca);
+          cz -= Math.cos(ca) * cseg * 0.5;
+          cy -= Math.sin(ca) * cseg * 0.5;
+        }
+      }
+    }else if(S.kind === 'spear'){
+      // K-14 长矛：细杆 + 菱形矛头 + 尾部配重
+      var shl = 0.86;
+      barZ(0.013, 0.011, shl, wrapM, 0, 0, 0.24 - shl / 2);
+      for(var ri = 0; ri < 4; ri++) torus(0.017, 0.004, ringM, 0, 0, 0.18 - ri * 0.14, 0, 0, 0);
+      bx(0.030, 0.014, 0.090, darkM, 0, 0, 0.345);
+      torus(0.021, 0.006, ringM, 0, 0, 0.300, 0, 0, 0);
+      // 矛头
+      bx(0.046, 0.032, 0.130, bladeM, 0, 0, -0.688);
+      bx(0.034, 0.026, 0.110, bladeM, 0, 0, -0.802);
+      bx(0.018, 0.016, 0.080, bladeM, 0, 0, -0.898);
+      bx(0.006, 0.004, 0.180, edgeM, 0, 0.016, -0.720);
+      bx(0.006, 0.004, 0.180, edgeM, 0, -0.016, -0.720);
+      torus(0.024, 0.005, darkM, 0, 0, -0.610, 0, 0, 0);
     }else{
       // 通用刀身：根部厚、往前收尖
       var bl = len, baseZ = -0.01;
@@ -4825,12 +5219,14 @@ function buildGun(w){
 
   var handSpec;
   if(w.melee){ handSpec = buildMelee(); }
+  else if(CUSTOM_FIRE[w.id]){ handSpec = CUSTOM_FIRE[w.id](); }
   else { handSpec = buildFirearm(); }
   g.userData.A = AN;
 
   // ---- 手 ----
   if(w.melee){
     handRoot = new THREE.Group();
+    handRoot.name = 'hands';
     gunRoot.add(handRoot);
     var hr = mkHand(1);
     hr.position.set(handSpec.grip[0], handSpec.grip[1], handSpec.grip[2]);
@@ -9997,6 +10393,7 @@ window.__NR = {P:P, get scene(){ return scene; }, get mode(){ return MODE; }, ge
     reloadState: function(){ return {reloading:reloading, ammo:wAmmo[curW], mag:magSize(W()), left:+(reloadEnd - performance.now()/1000).toFixed(2)}; },
     revive: function(){ killPlayer(); },
     boost: function(){ return { boostT: +(P.boostT||0).toFixed(2), fovPunch: +(P.fovPunch||0).toFixed(2), hp: +P.hp.toFixed(1) }; },
+  gunRoot: gunRoot, get camera(){ return camera; }, get renderer(){ return renderer; }, get scene3(){ return scene; },
   debugSkin: function(i){ SKINSEL[curW] = i; buildEquip(); buildGun(W()); updateWeaponHUD(); },
   modsUI: function(){ openPicker(curW); },
   allyLineup: function(){
@@ -10064,6 +10461,5 @@ window.__NR = {P:P, get scene(){ return scene; }, get mode(){ return MODE; }, ge
 
 })();
 </script>
-
 </body>
 </html>
