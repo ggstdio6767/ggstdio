@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GG 工作室 · 九件自制的东西</title>
+<link rel="icon" type="image/png" href="assets/m_XoeublY2BoSpFVxmXfScNxqsnDd.png" />
+<link rel="apple-touch-icon" href="assets/m_XoeublY2BoSpFVxmXfScNxqsnDd.png" />
+<meta name="description" content="GG 工作室只做九件东西：假装成 iOS 26 的手机网页、3D 沙盒《GG's mod》、已停更的假甜瓜沙盒、两个浏览器里跑的 3D 小游戏、一个能蹬墙跑的身法射击、一个 16 关的 2D 传送门、一个六章剧情版的 2D 半条命，还有一个肉鸽玩法的霓虹深潜。" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Grotesk:wght@500;700&family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap">
+<style>
+/* ==================== 基础 ==================== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08090b;
+  --bg-soft:#0d0f13;
+  --surface:#111318;
+  --surface-2:#171a20;
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.18);
+  --txt:#eef1f4;
+  --txt-dim:#9aa3ad;
+  --txt-mute:#616a75;
+  --acid:#b4ff39;
+  --violet:#7a5cff;
+  --pink:#ff4d6d;
+  --radius:20px;
+  --glass:rgba(255,255,255,.06);
+  --glass-line:rgba(255,255,255,.13);
+  --mono:"Space Grotesk",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+html{text-size-adjust:100%;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);font-family:var(--sans);
+  font-weight:400;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body.locked{overflow:hidden}
+::selection{background:var(--acid);color:#0a0b0d}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 78%);
+}
+#glow{
+  position:fixed;width:620px;height:620px;border-radius:50%;left:0;top:0;
+  pointer-events:none;z-index:0;transform:translate(-50%,-50%);will-change:transform;
+  background:radial-gradient(circle, rgba(180,255,57,.09) 0%, rgba(122,92,255,.06) 38%, transparent 68%);
+}
+#progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;z-index:120;
+  background:linear-gradient(90deg,var(--acid),var(--violet));
+  box-shadow:0 0 12px rgba(180,255,57,.6);
+}
+
+/* ==================== 导航 ==================== */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 0;
+  transition:background .35s, padding .35s, border-color .35s;border-bottom:1px solid transparent;
+}
+header.scrolled{
+  background:rgba(8,9,11,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom-color:var(--line);padding:12px 0;
+}
+.nav{max-width:1200px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.02em;font-size:19px}
+.logo-mark{
+  width:42px;height:42px;border-radius:11px;background:rgba(57,213,255,.09);border:1px solid rgba(57,213,255,.28);
+  display:grid;place-items:center;padding:3px;
+  box-shadow:0 0 22px rgba(57,213,255,.22);transition:transform .4s cubic-bezier(.2,.9,.3,1.3);
+}
+.logo-mark img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 5px rgba(57,213,255,.5))}
+.logo:hover .logo-mark{transform:rotate(-12deg) scale(1.06)}
+.logo small{display:block;font-size:10px;font-weight:500;color:var(--txt-mute);letter-spacing:.22em;text-transform:uppercase;line-height:1.2;margin-top:1px}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{font-size:14px;color:var(--txt-dim);padding:9px 15px;border-radius:10px;transition:color .25s, background .25s}
+.nav-links a:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.nav-cta{font-size:14px;font-weight:700;padding:11px 22px;border-radius:12px;background:var(--txt);color:#08090b;transition:transform .25s, box-shadow .25s, background .25s}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,255,255,.16);background:var(--acid)}
+.burger{display:none;width:42px;height:42px;border-radius:11px;border:1px solid var(--line);place-items:center}
+.burger span{display:block;width:17px;height:1.6px;background:var(--txt);border-radius:2px;transition:.3s}
+.burger span+span{margin-top:4.5px}
+
+/* ==================== 通用 ==================== */
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+section{position:relative;z-index:1}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--acid);
+  margin-bottom:22px;font-weight:500;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--acid);opacity:.7}
+h2.sec-title{font-size:clamp(30px,4.4vw,52px);font-weight:900;line-height:1.14;letter-spacing:-.035em;margin-bottom:18px}
+.sec-sub{color:var(--txt-dim);font-size:16px;max-width:580px;font-weight:300}
+.reveal{opacity:0;
+  transform:perspective(1100px) translateY(30px) rotateX(7deg) translateZ(-46px);
+  transform-origin:50% 100%;
+  transition:opacity .85s cubic-bezier(.2,.7,.3,1), transform 1s cubic-bezier(.2,.7,.3,1)}
+.reveal.in{opacity:1;transform:perspective(1100px) translateY(0) rotateX(0deg) translateZ(0)}
+
+/* ==================== HERO ==================== */
+.hero{min-height:100vh;display:flex;align-items:center;padding:150px 0 90px;position:relative;overflow:hidden}
+#stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.85}
+.hero::after{
+  content:"";position:absolute;left:50%;bottom:-180px;transform:translateX(-50%);
+  width:1000px;height:400px;border-radius:50%;pointer-events:none;filter:blur(40px);
+  background:radial-gradient(ellipse, rgba(122,92,255,.16), transparent 70%);
+}
+.hero-inner{position:relative;z-index:2;width:100%}
+.badge{
+  display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 9px;border-radius:99px;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.03);font-size:12.5px;
+  color:var(--txt-dim);margin-bottom:30px;backdrop-filter:blur(8px);
+}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--acid);position:relative;flex:none}
+.pulse::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--acid);animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+h1{font-size:clamp(38px,7.4vw,88px);font-weight:900;line-height:.98;letter-spacing:-.05em;margin-bottom:28px}
+h1 .line{display:block;overflow:hidden}
+h1 .line>span{display:block;transform:translateY(112%);animation:rise 1s cubic-bezier(.16,1,.3,1) forwards}
+h1 .line:nth-child(2)>span{animation-delay:.1s}
+@keyframes rise{to{transform:none}}
+.grad{background:linear-gradient(96deg,#b4ff39 6%,#e8ffb8 32%,#7a5cff 84%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .en{font-family:var(--mono);letter-spacing:-.055em}
+.hero-sub{font-size:clamp(15px,1.7vw,18.5px);color:var(--txt-dim);max-width:540px;font-weight:300;line-height:1.9;margin-bottom:40px}
+.hero-sub b{color:var(--txt);font-weight:500}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 30px;
+  border-radius:13px;font-size:15px;font-weight:700;
+  transition:transform .28s cubic-bezier(.2,.9,.3,1.2), box-shadow .28s, background .28s, border-color .28s;
+}
+.btn-primary{background:var(--acid);color:#08090b;box-shadow:0 8px 30px rgba(180,255,57,.22)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(180,255,57,.34)}
+.btn-ghost{border:1px solid var(--line-strong);color:var(--txt);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{background:rgba(255,255,255,.07);transform:translateY(-3px);border-color:rgba(255,255,255,.32)}
+.btn svg{width:16px;height:16px}
+
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:84px;border-top:1px solid var(--line);padding-top:34px}
+.stat{padding-right:24px}
+.stat+.stat{border-left:1px solid var(--line);padding-left:28px}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(26px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.stat b em{font-style:normal;color:var(--acid);font-size:.56em;margin-left:3px}
+.stat span{font-size:12.5px;color:var(--txt-mute);letter-spacing:.04em}
+.scroll-hint{
+  position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;
+  font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--txt-mute);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.scroll-hint i{display:block;width:1px;height:38px;background:linear-gradient(var(--acid),transparent);animation:drop 2s infinite}
+@keyframes drop{0%{opacity:0;transform:scaleY(.2);transform-origin:top}50%{opacity:1}100%{opacity:0;transform:scaleY(1);transform-origin:top}}
+
+/* ==================== 跑马灯 ==================== */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:19px 0;overflow:hidden;background:var(--bg-soft);position:relative;z-index:1}
+.marquee-track{display:flex;width:max-content;animation:slide 48s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--txt-mute);padding:0 26px;white-space:nowrap;display:flex;align-items:center;gap:26px;
+}
+.marquee-track span::after{content:"◆";color:var(--acid);font-size:8px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ==================== 关于 ==================== */
+.about{padding:130px 0}
+.about-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:80px;align-items:start}
+.about-copy p{color:var(--txt-dim);font-size:16.5px;font-weight:300;line-height:1.95;margin-bottom:22px}
+.about-copy p b{color:var(--txt);font-weight:600}
+.about-quote{border-left:2px solid var(--acid);padding:6px 0 6px 24px;margin:34px 0;font-size:18.5px;font-weight:500;line-height:1.8;color:var(--txt)}
+.about-quote small{display:block;font-size:12.5px;color:var(--txt-mute);margin-top:10px;font-weight:400}
+.about-cards{display:grid;gap:14px}
+.acard{
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;background:var(--surface);
+  display:flex;gap:20px;align-items:flex-start;transition:border-color .3s, transform .3s, background .3s;
+}
+.acard:hover{border-color:var(--line-strong);transform:translateX(6px);background:var(--surface-2)}
+.acard-num{font-family:var(--mono);font-size:12px;color:var(--acid);padding-top:4px;letter-spacing:.1em;opacity:.8;flex:none}
+.acard h4{font-size:16.5px;font-weight:700;margin-bottom:7px;letter-spacing:-.01em}
+.acard p{font-size:13.5px;color:var(--txt-dim);line-height:1.75;font-weight:300}
+
+/* ==================== 唯一作品 Showcase ==================== */
+.showcase{padding:110px 0;background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.show-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:56px;flex-wrap:wrap}
+.show-card{
+  border:1px solid var(--line);border-radius:26px;overflow:hidden;
+  display:grid;grid-template-columns:.9fr 1.1fr;background:var(--surface);
+  transition:border-color .4s, box-shadow .5s;
+}
+.show-card:hover{border-color:var(--line-strong);box-shadow:0 34px 80px rgba(0,0,0,.55)}
+.show-card+.show-card{margin-top:22px}
+.show-card.flip{grid-template-columns:1.1fr .9fr}
+.show-card.flip .show-visual{order:2;border-right:none;border-left:1px solid var(--line)}
+.show-card.stopped{border-style:dashed;opacity:.95}
+.show-card.stopped .show-visual{filter:grayscale(.5) brightness(.92)}
+.stop-badge{
+  position:absolute;top:16px;right:16px;z-index:3;font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.18em;padding:4px 9px;border-radius:6px;
+  color:#ff8296;background:rgba(255,77,109,.12);border:1px solid rgba(255,77,109,.35);
+}
+.stopped-txt{color:#ff8296}
+.show-visual{
+  position:relative;border-right:1px solid var(--line);overflow:hidden;
+  display:grid;place-items:center;padding:46px 30px;
+  background:radial-gradient(circle at 50% 30%, rgba(122,92,255,.13), transparent 62%),#0a0b0f;
+}
+.show-visual svg{width:100%;max-width:280px;height:auto}
+/* 作品手写标：贴着视觉区左下角，鼠标移上去浮一下 */
+.logo-badge{
+  position:absolute;left:20px;bottom:18px;z-index:4;
+  height:clamp(66px,8.6vw,104px);width:auto;max-width:62%;
+  opacity:.9;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6));
+  transition:transform .45s cubic-bezier(.2,.9,.3,1.4),opacity .35s;pointer-events:none;
+}
+.logo-badge.sq{
+  height:auto;width:clamp(72px,10.4vw,106px);border-radius:16px;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 26px rgba(0,0,0,.55);
+  filter:none;opacity:.95;
+}
+.show-card:hover .logo-badge{transform:translateY(-5px) rotate(-2deg);opacity:1}
+.show-ver{
+  position:absolute;top:20px;left:20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  padding:5px 11px;border-radius:7px;background:rgba(8,9,11,.75);color:var(--acid);
+  border:1px solid rgba(180,255,57,.28);backdrop-filter:blur(8px);z-index:3;
+}
+.show-body{padding:48px 48px 46px}
+.show-body h3{font-size:clamp(24px,2.6vw,32px);font-weight:900;letter-spacing:-.03em;margin-bottom:16px;line-height:1.25}
+.show-body h3 i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--txt-mute);letter-spacing:.14em;font-weight:500;margin-top:10px}
+.show-body>p{font-size:15px;color:var(--txt-dim);font-weight:300;line-height:1.9;margin-bottom:28px}
+.show-body>p b{color:var(--txt);font-weight:500}
+.spec-list{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:28px}
+.spec{background:var(--surface);padding:16px 18px}
+.spec dt{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-mute);font-family:var(--mono);margin-bottom:5px}
+.spec dd{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.spec dd.hi{color:var(--acid)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+/* 下载区 */
+.dl{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
+.dl-row{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.dl-btn{padding:13px 24px;font-size:14.5px}
+.dl-btn.off{background:transparent;border:1px dashed var(--line-strong);color:var(--txt-mute);box-shadow:none;cursor:pointer;font-weight:500}
+.dl-btn.off:hover{color:var(--txt-dim);border-color:rgba(180,255,57,.4)}
+.dl-meta{font-size:12.5px;color:var(--txt-mute);line-height:1.75;font-family:var(--mono);letter-spacing:.02em}
+.dl-meta b{color:var(--txt);font-weight:600}
+.dl-meta em{font-style:normal;color:var(--violet)}
+.dl-note{margin-top:14px;font-size:11.5px;color:var(--txt-mute);line-height:1.7}
+.dl-note b{color:var(--txt-dim);font-weight:500}
+.chip{
+  font-size:12px;padding:6px 13px;border-radius:99px;background:rgba(255,255,255,.045);
+  border:1px solid var(--line);color:var(--txt-dim);
+}
+.chip.on{background:rgba(180,255,57,.1);border-color:rgba(180,255,57,.32);color:var(--acid)}
+/* 「点画面进游戏」覆盖层：桌面端完全不存在，只在手机端展开时出现 */
+.play-hit{display:none}
+
+/* ==================== 里面有什么 ==================== */
+.inside{padding:118px 0}
+.inside-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:54px}
+.icard{
+  border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;background:var(--surface);
+  position:relative;overflow:hidden;transition:border-color .35s, transform .35s;
+}
+.icard::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 0%, rgba(180,255,57,.09), transparent 62%);
+  opacity:0;transition:opacity .4s;
+}
+.icard:hover{border-color:rgba(180,255,57,.32);transform:translateY(-5px)}
+.icard:hover::before{opacity:1}
+.icard-ico{
+  width:44px;height:44px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line);
+  display:grid;place-items:center;margin-bottom:22px;position:relative;
+  transition:background .35s, border-color .35s, transform .35s;
+}
+.icard-ico svg{width:20px;height:20px;stroke:var(--acid);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.icard:hover .icard-ico{background:var(--acid);border-color:var(--acid);transform:rotate(-8deg)}
+.icard:hover .icard-ico svg{stroke:#08090b}
+.icard h4{font-size:17px;font-weight:700;margin-bottom:9px;letter-spacing:-.015em;position:relative}
+.icard p{font-size:13.5px;color:var(--txt-dim);line-height:1.8;font-weight:300;position:relative}
+.icard .idx{position:absolute;right:24px;top:26px;font-family:var(--mono);font-size:11px;color:var(--txt-mute);opacity:.7}
+.icard.wide{grid-column:1/-1;display:flex;align-items:flex-start;gap:24px}
+.icard.wide .icard-ico{margin-bottom:0;flex:none;width:50px;height:50px}
+.icard.wide .txt{flex:1}
+.icard.wide .txt h4{margin-bottom:8px}
+.icard.wide .txt p{font-size:13.5px}
+
+/* ==================== 时间线 ==================== */
+.timeline{padding:110px 0;background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tl-list{margin-top:56px}
+.tl-item{position:relative;padding:0 0 50px 46px;border-left:1px solid var(--line)}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{
+  content:"";position:absolute;left:-5.5px;top:8px;width:10px;height:10px;border-radius:50%;
+  background:var(--bg-soft);border:1.5px solid var(--txt-mute);transition:.35s;
+}
+.tl-item:hover::before{background:var(--acid);border-color:var(--acid);box-shadow:0 0 18px rgba(180,255,57,.7);transform:scale(1.25)}
+.tl-year{font-family:var(--mono);font-size:12px;color:var(--acid);letter-spacing:.14em;margin-bottom:9px}
+.tl-item h4{font-size:18px;font-weight:700;margin-bottom:8px;letter-spacing:-.015em}
+.tl-item p{font-size:14px;color:var(--txt-dim);font-weight:300;line-height:1.85;max-width:580px}
+
+/* ==================== 团队 ==================== */
+.team{padding:118px 0}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:52px}
+.member{border:1px solid var(--line);border-radius:var(--radius);padding:34px 30px;background:var(--surface);display:flex;gap:22px;align-items:flex-start;transition:transform .35s, border-color .35s, background .35s}
+.member:hover{transform:translateY(-5px);border-color:var(--line-strong);background:var(--surface-2)}
+.avatar{
+  width:62px;height:62px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-family:var(--mono);font-weight:700;font-size:20px;color:#08090b;position:relative;
+}
+.avatar::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--line-strong);transition:.4s}
+.member:hover .avatar::after{transform:scale(1.08);border-color:rgba(180,255,57,.5)}
+.a1{background:linear-gradient(135deg,#b4ff39,#6ecb00)}
+.a2{background:linear-gradient(135deg,#7a5cff,#b6a6ff)}
+.member h4{font-size:16px;font-weight:700;margin-bottom:5px}
+.member span{font-size:11.5px;color:var(--txt-mute);display:block;margin-bottom:10px;font-family:var(--mono);letter-spacing:.08em}
+.member p{font-size:13.5px;color:var(--txt-dim);font-weight:300;line-height:1.75}
+
+/* ==================== 评价 ==================== */
+.quotes{padding:110px 0;background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
+.qcard{border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px;background:var(--bg);display:flex;flex-direction:column;gap:20px;transition:border-color .35s, transform .35s}
+.qcard:hover{border-color:var(--line-strong);transform:translateY(-4px)}
+.qcard .stars{display:flex;gap:3px;color:var(--acid);font-size:13px;letter-spacing:2px}
+.qcard blockquote{font-size:14.5px;color:var(--txt);font-weight:300;line-height:1.9;flex:1}
+.qcard footer{display:flex;align-items:center;gap:11px;font-size:12.5px;color:var(--txt-mute)}
+.q-av{width:30px;height:30px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--acid);flex:none}
+
+/* ==================== 联系 ==================== */
+.contact{padding:130px 0}
+.contact-box{
+  border:1px solid var(--line);border-radius:26px;overflow:hidden;position:relative;
+  display:grid;grid-template-columns:1.1fr .9fr;
+  background:linear-gradient(135deg,var(--surface) 0%,#0a0c10 100%);
+}
+.contact-box::before{content:"";position:absolute;top:-140px;right:-100px;width:400px;height:400px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(180,255,57,.11),transparent 68%)}
+.contact-left{padding:54px 50px}
+.contact-left h2{font-size:clamp(27px,3.3vw,40px);font-weight:900;letter-spacing:-.035em;line-height:1.18;margin-bottom:18px}
+.contact-left p{color:var(--txt-dim);font-size:15px;font-weight:300;line-height:1.9;margin-bottom:32px;max-width:400px}
+.contact-info{display:grid;gap:15px}
+.ci{display:flex;gap:13px;align-items:flex-start;font-size:13.8px;color:var(--txt-dim)}
+.ci b{color:var(--txt);font-weight:500;display:block;min-width:60px;font-size:12.5px;letter-spacing:.06em;padding-top:1px;flex:none}
+.contact-right{padding:54px 50px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-mute);margin-bottom:8px;font-family:var(--mono)}
+.field input,.field textarea{
+  width:100%;padding:13px 15px;border-radius:11px;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:14px;font-weight:300;
+  transition:border-color .25s, background .25s, box-shadow .25s;resize:vertical;
+}
+.field input:focus,.field textarea:focus{outline:none;border-color:rgba(180,255,57,.5);background:rgba(180,255,57,.035);box-shadow:0 0 0 3px rgba(180,255,57,.09)}
+.field input::placeholder,.field textarea::placeholder{color:#4c545e}
+.form-btn{width:100%;margin-top:6px;justify-content:center}
+.form-note{font-size:11.5px;color:var(--txt-mute);margin-top:14px;line-height:1.6;text-align:center;font-family:var(--mono);letter-spacing:.02em}
+
+/* ==================== 页脚 ==================== */
+footer.site{border-top:1px solid var(--line);padding:66px 0 34px;position:relative;z-index:1;background:var(--bg)}
+.foot-top{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:44px;margin-bottom:52px}
+.foot-brand p{font-size:13.5px;color:var(--txt-mute);font-weight:300;line-height:1.9;margin-top:18px;max-width:290px}
+.foot-col h5{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--txt);margin-bottom:18px;font-family:var(--mono);font-weight:500}
+.foot-col a,.foot-col span{display:block;font-size:13.5px;color:var(--txt-mute);margin-bottom:11px;font-weight:300;transition:color .25s, transform .25s}
+.foot-col a:hover{color:var(--acid);transform:translateX(3px)}
+.foot-bottom{border-top:1px solid var(--line);padding-top:24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--txt-mute);font-family:var(--mono);letter-spacing:.03em}
+.gg-key{cursor:pointer;color:var(--txt-mute);transition:color .3s;user-select:none}
+.gg-key:hover{color:var(--acid)}
+
+/* ==================== Toast ==================== */
+#toast{
+  position:fixed;bottom:34px;left:50%;transform:translate(-50%,140%);
+  background:var(--acid);color:#08090b;padding:14px 26px;border-radius:13px;font-size:14px;
+  font-weight:700;z-index:200;box-shadow:0 18px 50px rgba(180,255,57,.35);
+  transition:transform .5s cubic-bezier(.2,.9,.3,1.3);
+  display:flex;align-items:center;gap:10px;max-width:calc(100vw - 40px);
+}
+#toast.show{transform:translate(-50%,0)}
+
+/* ==================== Game Over ==================== */
+#gameover{
+  position:fixed;inset:0;z-index:300;background:rgba(4,4,6,.96);display:grid;place-items:center;
+  text-align:center;opacity:0;pointer-events:none;transition:opacity .5s;
+  backdrop-filter:blur(8px);
+}
+#gameover.on{opacity:1;pointer-events:auto}
+
+/* ==================== 进站惊吓：猎头蟹扑脸 ==================== */
+#scare{
+  position:fixed;inset:0;z-index:600;background:#050506;overflow:hidden;
+  display:none;cursor:crosshair;
+}
+#scare.on{display:block}
+#scare img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .12s linear;
+  animation:scareShake .34s steps(2,end) infinite;
+}
+#scare img.in{opacity:1}
+@keyframes scareShake{
+  0%{transform:translate(0,0) scale(1.08)}
+  50%{transform:translate(-11px,8px) scale(1.16)}
+  100%{transform:translate(7px,-9px) scale(1.08)}
+}
+#scare .scare-tip{
+  position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:rgba(255,255,255,.42);
+  text-transform:uppercase;white-space:nowrap;pointer-events:none;
+}
+#scare .scare-skip{
+  position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.55);
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:999px;
+  padding:7px 14px;cursor:pointer;
+}
+#scare .scare-skip:hover{color:#fff;border-color:rgba(57,213,255,.55)}
+.go-inner{padding:20px}
+.go-title{
+  font-family:var(--mono);font-size:clamp(58px,16vw,170px);font-weight:700;letter-spacing:-.05em;line-height:.9;
+  background:linear-gradient(180deg,#ff4d6d,#7a2a3a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 70px rgba(255,77,109,.25);animation:glitch 3.2s infinite;
+}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(-4px,2px) skewX(-2deg)}95%{transform:translate(5px,-3px) skewX(3deg)}97%{transform:translate(-2px,1px)}}
+.go-sub{font-family:var(--mono);font-size:13px;letter-spacing:.28em;color:var(--txt-mute);margin:24px 0 38px;text-transform:uppercase}
+.go-tip{font-size:13px;color:#4d5560;margin-bottom:36px}
+.go-btn{border:1px solid var(--line-strong);padding:13px 32px;border-radius:12px;font-size:14px;font-weight:600;color:var(--txt);transition:.3s}
+.go-btn:hover{background:var(--acid);color:#08090b;border-color:var(--acid)}
+
+/* ==================== 响应式 ==================== */
+@media (max-width:1024px){
+  .about-grid{grid-template-columns:1fr;gap:46px}
+  .show-card{grid-template-columns:1fr}
+  .show-card.flip .show-visual{order:0;border-left:none}
+  .show-visual{border-right:none;border-bottom:1px solid var(--line);padding:40px 30px}
+  .show-body{padding:38px 32px 36px}
+  .inside-grid{grid-template-columns:repeat(2,1fr)}
+  .q-grid{grid-template-columns:1fr}
+  .contact-box{grid-template-columns:1fr}
+  .contact-right{border-left:none;border-top:1px solid var(--line)}
+  .foot-top{grid-template-columns:1fr 1fr;gap:36px}
+}
+@media (max-width:820px){
+  .nav-links,.nav-cta{display:none}
+  .burger{display:grid}
+  .hero-stats{grid-template-columns:repeat(2,1fr);gap:26px 0;margin-top:58px}
+  .stat:nth-child(3){border-left:none;padding-left:0}
+  .stat{padding-right:16px}
+  .contact-left,.contact-right{padding:36px 26px}
+  .scroll-hint{display:none}
+  .team-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap,.nav{padding:0 20px}
+  .inside-grid{grid-template-columns:1fr}
+  .foot-top{grid-template-columns:1fr;gap:30px}
+  .hero{padding:126px 0 70px;min-height:auto}
+  .about,.showcase,.inside,.timeline,.team,.quotes,.contact{padding-top:80px;padding-bottom:80px}
+  .btn{padding:14px 24px;font-size:14px}
+  .member{flex-direction:column;gap:16px}
+  /* 窄屏头部：标题不换行、点歌不竖排 */
+  .nav{gap:9px;padding:0 16px}
+  .logo{font-size:16px;gap:8px;min-width:0}
+  .logo > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logo small{font-size:8.5px;letter-spacing:.16em}
+  .logo-mark{width:34px;height:34px;border-radius:9px;flex:0 0 auto}
+  #header .nav-song{padding:8px 10px;font-size:10.5px;letter-spacing:.02em;white-space:nowrap;flex:0 0 auto}
+  .burger{width:36px;height:36px;flex:0 0 auto}
+}
+
+/* ==================== NEON RUSH 2 续作预告条 ==================== */
+.sequel{
+  margin-top:22px;padding:16px 18px;border-radius:16px;position:relative;overflow:hidden;
+  border:1px solid rgba(255,77,109,.32);
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(255,77,109,.16),transparent 60%),
+    radial-gradient(120% 140% at 0% 100%,rgba(122,92,255,.18),transparent 62%),
+    rgba(255,255,255,.02);
+}
+.sequel-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.sequel-tag{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+  padding:4px 8px;border-radius:7px;color:#ffd7e0;background:rgba(255,77,109,.18);
+  border:1px solid rgba(255,77,109,.4);
+}
+.sequel-head b{font-size:15.5px;color:var(--txt);letter-spacing:.01em}
+.sequel p{margin:0 0 14px;font-size:13.2px;line-height:1.8;color:var(--txt-dim)}
+.sequel p b{color:var(--txt)}
+.sequel-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.is-wait{
+  cursor:not-allowed;opacity:.72;
+  border-style:dashed;border-color:rgba(255,77,109,.45);color:#ffc9d4;
+}
+.is-wait:hover{background:rgba(255,77,109,.1);border-color:rgba(255,77,109,.55)}
+
+/* ==================== NEON RUSH 2 开场预告 ==================== */
+.teaser-mask{
+  position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,4,8,.9);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .3s ease,visibility 0s linear .3s;
+}
+.teaser-mask.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s ease}
+.teaser-card{
+  position:relative;width:min(720px,100%);border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,77,109,.35);
+  background:linear-gradient(180deg,#120a18,#08070c 70%);
+  box-shadow:0 24px 60px rgba(0,0,0,.65);
+  transform:translateY(14px) scale(.985);transition:transform .38s cubic-bezier(.2,.9,.25,1);
+}
+.teaser-mask.on .teaser-card{transform:none}
+.ad-stage{
+  position:relative;aspect-ratio:16 / 9;overflow:hidden;background:#07060b;cursor:pointer;
+}
+.ad-slide{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .55s ease;
+}
+.ad-slide.on{opacity:1}
+.ad-badge{
+  position:absolute;left:12px;top:12px;z-index:2;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:#ffd7e0;padding:4px 8px;border-radius:6px;
+  background:rgba(10,6,12,.62);border:1px solid rgba(255,255,255,.16);
+}
+.ad-dots{
+  position:absolute;left:0;right:0;bottom:10px;z-index:2;
+  display:flex;gap:6px;justify-content:center;
+}
+.ad-dots i{
+  width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);transition:background .3s;
+}
+.ad-dots i.on{background:var(--pink)}
+.ad-body{padding:22px 26px 22px}
+.teaser-kicker{
+  display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;
+  text-transform:uppercase;color:#ffb3c2;padding:5px 9px;border-radius:7px;
+  background:rgba(255,77,109,.16);border:1px solid rgba(255,77,109,.36);
+}
+.teaser-title{
+  margin:11px 0 9px;font-size:clamp(26px,5.6vw,38px);line-height:1;letter-spacing:-.01em;
+  font-weight:800;color:#fff;text-shadow:0 0 22px rgba(255,77,109,.5);
+}
+.teaser-title em{
+  font-style:normal;color:var(--pink);
+  text-shadow:0 0 16px rgba(255,77,109,.8),0 0 40px rgba(255,77,109,.4);
+}
+.teaser-sub{
+  margin:0 0 12px;font-size:13.4px;line-height:1.8;color:#c9c3d6;
+}
+.teaser-sub b{color:#fff}
+.teaser-date{
+  display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:6px 11px;border-radius:8px;
+  font-family:var(--mono);font-size:11.4px;letter-spacing:.05em;color:#b4ff39;
+  background:rgba(180,255,57,.1);border:1px solid rgba(180,255,57,.34);
+}
+.teaser-date i{width:6px;height:6px;border-radius:50%;background:#b4ff39;box-shadow:0 0 8px rgba(180,255,57,.9);display:block;flex:0 0 auto}
+.teaser-date b{color:#eaffd0;font-weight:700}
+.teaser-hint{margin:0 0 16px;font-size:12.6px;line-height:1.75;color:#9d95ad}
+.teaser-hint b{color:#ffd7e0}
+.teaser-actions{display:flex;gap:10px;flex-wrap:wrap}
+.teaser-actions .btn{flex:0 0 auto}
+@media (max-width:560px){
+  .teaser-card{border-radius:18px}
+  .ad-body{padding:18px 18px 18px}
+  .teaser-mask{padding:14px}
+  .teaser-actions .btn{flex:1 1 100%;justify-content:center}
+}
+
+/* ===== 性能兜底：小屏关掉大面积实时模糊（滚动更顺） ===== */
+@media (max-width:760px){
+  header.scrolled{background:rgba(8,9,11,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .song-mask{background:rgba(4,6,8,.92);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .song-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .teaser-card{box-shadow:0 16px 40px rgba(0,0,0,.62)}
+}
+
+/* ===== 移动端：作品卡压缩 ===== */
+.mobile-menu{display:none}
+@media (max-width:820px){
+  .show-head{margin-bottom:34px}
+  .show-card{border-radius:20px}
+  .show-visual{padding:24px 20px}
+  .show-visual svg{max-width:300px;max-height:236px;width:auto}
+  .show-ver{top:14px;left:14px;font-size:9.5px;padding:4px 9px}
+  .show-body{padding:24px 20px 22px}
+  .show-body h3{font-size:20px;line-height:1.35;margin-bottom:11px}
+  .show-body h3 i{font-size:10px;letter-spacing:.1em;margin-top:7px}
+  .show-body>p{font-size:13.6px;line-height:1.78;margin-bottom:18px}
+  .spec-list{border-radius:12px;margin-bottom:20px}
+  .spec{padding:11px 13px}
+  .spec dt{font-size:9px;letter-spacing:.09em;margin-bottom:3px}
+  .spec dd{font-size:12.8px;line-height:1.45}
+  .chips{gap:6px}
+  .chip{font-size:10.8px;padding:4.5px 10px}
+  .dl{margin-top:18px;padding-top:16px}
+  .dl-row{gap:10px}
+  .dl-btn{width:100%;padding:13px 16px;font-size:14px;justify-content:center}
+  .dl-meta{width:100%;font-size:11.5px;line-height:1.6}
+  .dl-note{font-size:10.8px;line-height:1.65;margin-top:11px}
+  .show-card+.show-card{margin-top:16px}
+
+  /* 移动导航 */
+  .mobile-menu{
+    display:block;position:fixed;left:0;right:0;top:0;z-index:99;
+    padding:72px 22px 20px;
+    background:rgba(9,11,14,.98);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--line);
+    transform:translateY(-102%);
+    transition:transform .42s cubic-bezier(.2,.9,.3,1);
+    box-shadow:0 24px 50px rgba(0,0,0,.5);
+  }
+  .mobile-menu.open{transform:translateY(0)}
+  .mobile-menu a{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:15.5px;font-weight:600;color:var(--txt-dim);
+    padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.055);
+  }
+  .mobile-menu a:last-child{border-bottom:none}
+  .mobile-menu a::after{content:"›";color:var(--txt-mute);font-size:18px;font-family:var(--mono)}
+  .mobile-menu a:active{color:var(--acid)}
+}
+@media (max-width:560px){
+  .spec-list{grid-template-columns:1fr 1fr}
+  .spec{padding:10px 11px}
+  .spec dt{font-size:8.6px;letter-spacing:.05em}
+  .spec dd{font-size:12.2px}
+  .show-visual svg{max-height:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .reveal{opacity:1;transform:none}
+}
+
+
+/* ==================== 研发中作品卡 ==================== */
+.show-card.portal-card{
+  border-style:solid;border-color:rgba(57,213,255,.3);
+  background:linear-gradient(178deg,rgba(57,213,255,.055) 0%,rgba(255,255,255,.015) 34%,rgba(255,255,255,0) 64%),var(--surface);
+}
+.show-card.portal-card .show-visual{
+  background:radial-gradient(circle at 50% 34%,rgba(57,213,255,.16),transparent 64%),#080b0e;
+}
+.live-badge{
+  position:absolute;top:16px;right:16px;z-index:3;font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.18em;padding:4px 9px;border-radius:6px;
+  color:#b6ff6e;background:rgba(180,255,57,.12);border:1px solid rgba(180,255,57,.36);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
+  animation:wipPulse 2.6s ease-in-out infinite;
+}
+@keyframes wipPulse{0%,100%{opacity:.72}50%{opacity:1}}
+.wip-txt{color:#8ce9ff}
+.wip-dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:8px}
+.wip-dots i{width:5px;height:5px;border-radius:50%;background:#8ce9ff;opacity:.35;animation:wipDot 1.4s infinite}
+.wip-dots i:nth-child(2){animation-delay:.2s}
+.wip-dots i:nth-child(3){animation-delay:.4s}
+@keyframes wipDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+
+/* 作品 07：Portal 1.5 图标主视觉（保留原图黑底） */
+.show-card.portal-card .show-visual{position:relative;overflow:hidden}
+.show-card.portal-card .show-visual > svg.wip-bg{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:.26;
+  filter:saturate(.75) blur(.4px);pointer-events:none;
+}
+.wip-icon{
+  position:relative;z-index:2;width:min(56%,196px);height:auto;display:block;
+  border-radius:24px;
+  image-rendering:pixelated;
+  box-shadow:0 20px 54px rgba(0,0,0,.62),0 0 42px rgba(57,213,255,.16),inset 0 0 0 1px rgba(255,255,255,.08);
+  transition:transform .5s cubic-bezier(.2,.9,.3,1.2),box-shadow .5s;
+}
+.show-card.portal-card:hover .wip-icon{transform:translateY(-4px) scale(1.03);box-shadow:0 28px 66px rgba(0,0,0,.68),0 0 56px rgba(57,213,255,.26)}
+
+/* 作品 08：半条命 2D 图标主视觉（保留原图白底） */
+.show-card.hl-card{
+  border-style:solid;border-color:rgba(255,138,40,.28);
+  background:linear-gradient(178deg,rgba(255,138,40,.05) 0%,rgba(255,255,255,.015) 34%,rgba(255,255,255,0) 64%),var(--surface);
+}
+.show-card.hl-card .show-visual{
+  position:relative;overflow:hidden;
+  background:radial-gradient(circle at 50% 32%,rgba(255,138,40,.16),transparent 66%),#080b0e;
+}
+.show-card.hl-card .show-visual > svg.wip-bg{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:.24;
+  filter:saturate(.72);pointer-events:none;
+}
+.hl-icon{
+  position:relative;z-index:2;width:min(60%,206px);height:auto;display:block;
+  border-radius:26px;
+  box-shadow:0 20px 54px rgba(0,0,0,.66),0 0 44px rgba(255,138,40,.18),inset 0 0 0 1px rgba(255,255,255,.1);
+  transition:transform .5s cubic-bezier(.2,.9,.3,1.2),box-shadow .5s;
+}
+.show-card.hl-card:hover .hl-icon{transform:translateY(-4px) scale(1.03);box-shadow:0 28px 66px rgba(0,0,0,.7),0 0 58px rgba(255,138,40,.3)}
+
+/* 作品 09：霓虹深潜 NEON DIVE（2077 配色） */
+.show-card.dive-card{
+  border-style:solid;border-color:rgba(252,238,10,.26);
+  background:linear-gradient(178deg,rgba(252,238,10,.045) 0%,rgba(255,0,60,.03) 42%,rgba(255,255,255,0) 72%),var(--surface);
+}
+.show-card.dive-card .show-visual{
+  background:radial-gradient(circle at 50% 42%,rgba(252,238,10,.13),transparent 64%),#08080a;
+}
+.show-card.dive-card .show-visual svg{transition:filter .5s}
+.show-card.dive-card:hover .show-visual svg{filter:drop-shadow(0 0 22px rgba(252,238,10,.22))}
+@media (max-width:820px){
+  .hl-icon{width:min(48%,154px);border-radius:20px}
+  .wip-icon{width:min(46%,148px);border-radius:20px}
+}
+/* ==================== 彩蛋：连点 10 下 logo，工作室化灰成空气 ==================== */
+@keyframes airKnock{0%,100%{transform:none}22%{transform:translate(-2px,1px) rotate(-.15deg)}48%{transform:translate(2px,-1.5px) rotate(.15deg)}74%{transform:translate(-1px,-1px)}}
+body.knock{animation:airKnock .3s ease}
+#air{
+  position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(120% 90% at 50% 40%,#0a0c11 0%,#05060a 70%);
+  opacity:0;transition:opacity 2.2s ease;pointer-events:none;
+}
+#air.on{opacity:1}
+#air b{
+  font-family:var(--mono);font-size:clamp(48px,13vw,116px);font-weight:700;letter-spacing:.16em;
+  color:#22262c;display:block;animation:airFloat 7s ease-in-out infinite;
+}
+#air span{display:block;margin-top:26px;font-size:14px;color:#59606c;letter-spacing:.05em}
+#air i{display:block;margin-top:10px;font-style:normal;font-size:12.5px;color:#3c424b;letter-spacing:.1em}
+@keyframes airFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (max-width:560px){#air span{font-size:13px}#air i{font-size:11.5px}}
+
+/* ==================== 连续曲率（squircle）+ 液态玻璃 ==================== */
+/* 1. 圆角不再"突然接入"：超椭圆连续曲率，支持时自动生效 */
+@supports (corner-shape: squircle){
+  .show-card,.show-visual,.acard,.icard,.icard-ico,.btn,.dl-btn,.chip,.badge,.show-ver,.stop-badge,
+  .logo-mark,.nav-cta,.nav-links a,.contact-box,.mobile-menu,.form input,.form textarea,.form select,
+  .q-grid > div,.team-grid > div,.tl-item,.spec,.hero-stats,.stat{
+    corner-shape:squircle;
+  }
+}
+@supports (corner-shape: superellipse(3)){
+  .show-card,.contact-box{corner-shape:superellipse(3)}
+}
+
+/* 2. 液态玻璃：卡片本体 */
+.show-card,.acard,.icard,.contact-box{
+  position:relative;isolation:isolate;
+  background:
+    linear-gradient(178deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.022) 32%,rgba(255,255,255,0) 60%),
+    var(--surface);
+  border-color:rgba(255,255,255,.115);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.17),
+    inset 0 -1px 0 rgba(0,0,0,.45),
+    inset 0 0 46px rgba(255,255,255,.022),
+    0 18px 46px rgba(0,0,0,.32);
+  transition:box-shadow .5s ease, border-color .45s ease, transform .45s cubic-bezier(.2,.9,.3,1.1), background .5s;
+}
+.show-card:hover,.acard:hover,.icard:hover{
+  border-color:rgba(255,255,255,.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(0,0,0,.5),
+    inset 0 0 60px rgba(255,255,255,.03),
+    0 30px 76px rgba(0,0,0,.5);
+}
+
+/* 3. 液态玻璃：跟随鼠标的镜面高光 */
+.show-card::after,.acard::after,.icard::after,.contact-box::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(78% 56% at var(--mx,50%) var(--my,-10%),rgba(255,255,255,.13),rgba(255,255,255,0) 64%),
+    linear-gradient(122deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,0) 36%);
+  opacity:.55;transition:opacity .45s ease;mix-blend-mode:screen;
+}
+.show-card:hover::after,.acard:hover::after,.icard:hover::after,.contact-box:hover::after{opacity:1}
+
+/* 4. 液态玻璃：按钮（内高光 + 扫光 + 按压缩回） */
+.btn{
+  position:relative;overflow:hidden;isolation:isolate;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.22);
+}
+.btn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,0) 62%);
+  opacity:.5;mix-blend-mode:overlay;
+}
+.btn::after{
+  content:"";position:absolute;top:-40%;left:-75%;width:46%;height:180%;pointer-events:none;
+  background:linear-gradient(96deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 100%);
+  transform:skewX(-16deg);opacity:.45;transition:left .68s cubic-bezier(.3,0,.16,1);
+}
+.btn:hover::after{left:135%}
+.btn:active{transform:translateY(0) scale(.984)!important}
+.btn-primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.2),0 8px 30px rgba(180,255,57,.22)}
+.btn-primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.2),0 16px 44px rgba(180,255,57,.36)}
+.btn-ghost{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border-color:rgba(255,255,255,.16)}
+.btn-ghost:hover{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045));border-color:rgba(255,255,255,.3)}
+
+/* 5. 导航与浮层玻璃 */
+header.scrolled{
+  background:rgba(10,12,16,.58);
+  -webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.07),0 12px 40px rgba(0,0,0,.4);
+}
+.badge,.show-ver,.stop-badge{
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+}
+.chip{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .3s cubic-bezier(.2,.9,.3,1.2),color .3s,border-color .3s,background .3s;
+}
+.chip:hover{transform:translateY(-1.5px)}
+.chip.on{
+  background:linear-gradient(180deg,rgba(180,255,57,.19),rgba(180,255,57,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 18px rgba(180,255,57,.12);
+}
+.logo-mark{
+  background:linear-gradient(180deg,rgba(57,213,255,.17),rgba(57,213,255,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 22px rgba(57,213,255,.22);
+}
+/* 6. 作品封面图也跟着柔化，别让方图硬切 */
+.show-visual svg{border-radius:14px}
+@media (prefers-reduced-motion:reduce){.btn::after{display:none}}
+
+/* ==================== 飘在页面上的歌词 ==================== */
+#lyricBox{
+  --lbc:#2ff2d8;--lbc-dim:rgba(47,242,216,.58);--lbc-faint:rgba(47,242,216,.34);
+  --lbc-glow-a:rgba(47,242,216,.45);--lbc-glow-b:rgba(47,242,216,.16);--lbfs:1;
+  position:fixed;right:3.2vw;top:20vh;z-index:135;pointer-events:none;
+  width:min(42vw,520px);text-align:right;
+  opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s;
+}
+#lyricBox.on{opacity:1;transform:translateY(0)}
+#lyricBox.hide{opacity:0!important}
+
+#lyricBox .lb-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--lbc-dim);
+  text-transform:uppercase;margin-bottom:10px;
+}
+#lyricBox .lb-cur{
+  font-family:"ZCOOL KuaiLe","Ma Shan Zheng",var(--sans);
+  font-size:calc(clamp(24px,3.4vw,46px) * var(--lbfs,1));line-height:1.24;color:var(--lbc);
+  letter-spacing:.02em;
+  text-shadow:0 1px 2px rgba(0,0,0,.95),0 3px 12px rgba(0,0,0,.8),0 0 26px var(--lbc-glow-a),0 0 64px var(--lbc-glow-b);
+  transform:none;animation:none;
+}
+/* 上一句淡出往上飘，下一句从下面浮上来：位移与透明度全部由 JS 逐帧插值，
+   这里绝不能再挂 CSS transition，否则两边互相拉扯会让字半透明地闪（“癫痫”那回事） */
+#lyricBox .lb-line{display:inline-block;will-change:opacity,transform;transition:none!important}
+#lyricBox .lb-next{
+  font-family:"ZCOOL KuaiLe","Ma Shan Zheng",var(--sans);
+  font-size:calc(clamp(15px,1.5vw,22px) * var(--lbfs,1));line-height:1.35;color:var(--lbc-dim);
+  text-shadow:0 1px 2px rgba(0,0,0,.9),0 2px 10px rgba(0,0,0,.7);
+  margin-top:14px;letter-spacing:.02em;
+}
+#lyricBox .lb-next::before{
+  content:"下一句";display:block;font-family:var(--mono);font-size:9px;letter-spacing:.28em;
+  color:var(--lbc-faint);margin-bottom:5px;
+}
+@keyframes lbFloat{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(-1.6deg) translateY(-7px)}}
+
+/* 第 3–5 句 */
+#lyricBox .lb-more{
+  font-family:"ZCOOL KuaiLe","Ma Shan Zheng",var(--sans);
+  font-size:calc(clamp(13px,1.25vw,18px) * var(--lbfs,1));line-height:1.4;color:var(--lbc-faint);
+  margin-top:9px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;
+  text-shadow:0 1px 2px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.65);
+}
+#lyricBox .lb-more .lb-line2{display:block}
+
+/* 歌词设置 */
+#lbSetBtn{
+  position:fixed;left:16px;bottom:16px;z-index:98;width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;padding:0;
+  background:rgba(14,17,21,.86);color:#cfe6e2;border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  cursor:pointer;transition:transform .3s,border-color .3s,color .3s;
+}
+#lbSetBtn:hover,#lbSetBtn[aria-expanded="true"]{transform:rotate(40deg);border-color:rgba(47,242,216,.55);color:#2ff2d8}
+#lbSetBtn svg{pointer-events:none}
+#lbPanel{
+  position:fixed;left:16px;bottom:68px;z-index:98;width:294px;
+  background:rgba(11,13,17,.95);border:1px solid rgba(255,255,255,.12);border-radius:14px;
+  padding:14px 14px 12px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;
+  transition:opacity .24s,transform .24s;
+}
+#lbPanel.open{opacity:1;transform:none;pointer-events:auto}
+.lp-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#79858f;margin-bottom:12px}
+.lp-head #lpClose{cursor:pointer;color:#5f6b76;font-family:var(--sans);font-size:14px;line-height:1;padding:2px 4px}
+.lp-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.lp-label{font-size:12px;color:#8d99a5;flex:0 0 52px}
+.lp-colors{display:flex;gap:8px;flex-wrap:nowrap}
+.lp-swatch{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;outline:none;transition:transform .18s}
+.lp-swatch:hover{transform:scale(1.12)}
+.lp-swatch.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+.lp-counts{display:flex;gap:6px}
+.lp-count{width:34px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#cfd8e2;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.lp-count.on{background:#2ff2d8;color:#06110f;border-color:#2ff2d8}
+.lp-size{flex:1;display:flex;align-items:center;gap:9px}
+.lp-size input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.16);outline:none;cursor:pointer}
+.lp-size input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#2ff2d8;border:none;box-shadow:0 0 0 3px rgba(47,242,216,.18)}
+.lp-size input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#2ff2d8;border:none}
+.lp-size b{font-family:var(--mono);font-size:11.5px;color:#b9c5cf;min-width:38px;text-align:right}
+.lp-tip{font-size:10.8px;color:#63707c;line-height:1.6;border-top:1px solid rgba(255,255,255,.07);padding-top:9px}
+
+@media (max-width:820px){
+  #lyricBox{right:12px;top:84px;width:min(78vw,340px)}
+  /* 手机端：歌词飘出来时，首屏那个装饰胶囊先让开（只淡出不挪版，按钮不会被挤到跑马灯底下） */
+  body.lyric-on .hero .badge{opacity:0;pointer-events:none}
+  .hero .badge{transition:opacity .4s ease}
+  /* 首屏整体下让一点，歌词才不压到大标题上；留 58px 是为了让按钮不被挤进跑马灯 */
+  body.lyric-on .hero-inner{transform:translateY(58px)}
+  .hero-inner{transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+  #lyricBox .lb-cur{font-size:calc(clamp(20px,6vw,30px) * var(--lbfs,1))}
+  #lyricBox .lb-next{font-size:calc(clamp(13px,3.6vw,17px) * var(--lbfs,1));margin-top:10px}
+  #lyricBox .lb-more{font-size:calc(clamp(11px,3vw,14px) * var(--lbfs,1));margin-top:8px;gap:4px}
+  #lbSetBtn{left:12px;bottom:12px;width:40px;height:40px}
+  #lbPanel{left:12px;bottom:62px;width:min(294px,calc(100vw - 24px))}
+}
+
+/* ==================== 卡片立体倾斜（仅鼠标设备） ==================== */
+@media (hover:hover) and (pointer:fine){
+  .show-card,.acard,.icard,.member,.qcard{
+    transition:transform .5s cubic-bezier(.2,.9,.3,1),box-shadow .5s,border-color .3s;
+    will-change:transform;
+  }
+  .tilt-live{transition:transform .09s linear,box-shadow .4s,border-color .3s!important}
+}
+/* ==================== 点歌台 ==================== */
+.nav-song{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;cursor:pointer;
+  padding:8px 14px;border-radius:12px;color:var(--acid);
+  background:rgba(180,255,57,.08);border:1px solid rgba(180,255,57,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .25s,background .3s,box-shadow .3s;
+}
+.nav-song:hover{transform:translateY(-1px);background:rgba(180,255,57,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 0 26px rgba(180,255,57,.22)}
+.song-mask{
+  position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:rgba(4,6,8,.74);backdrop-filter:blur(18px) saturate(165%);
+  opacity:0;pointer-events:none;transition:opacity .35s ease;
+}
+.song-mask.on{opacity:1;pointer-events:auto}
+.song-panel{
+  width:min(920px,100%);max-height:min(92vh,880px);overflow:auto;
+  border-radius:28px;padding:22px 24px 24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.018)),#0b0d11;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 40px 90px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.14);
+  transform:translateY(16px) scale(.985);
+  transition:transform .42s cubic-bezier(.2,.9,.3,1.1);
+}
+.song-mask.on .song-panel{transform:none}
+.song-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.song-title b{display:block;font-size:19px;letter-spacing:.02em;color:#f2f4f0}
+.song-title span{display:block;margin-top:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:rgba(255,255,255,.4)}
+.song-close{flex:0 0 auto;width:34px;height:34px;border-radius:11px;cursor:pointer;font-size:14px;
+  color:rgba(255,255,255,.72);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11)}
+.song-close:hover{color:#fff;background:rgba(255,255,255,.13)}
+.song-body{display:grid;grid-template-columns:186px 1fr;gap:26px;align-items:center}
+.song-disc{position:relative;width:186px;height:186px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#1b1f24 0 26%,#0d1013 27% 62%,#141a1e 63% 100%);
+  box-shadow:0 22px 48px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 0 44px rgba(0,0,0,.85);
+  animation:discSpin 90s linear infinite;cursor:pointer;
+}
+.song-disc.paused{animation-play-state:paused}
+.song-disc.paused .song-disc-cover{animation-play-state:paused}
+.song-disc::after{content:'';position:absolute;inset:0;border-radius:50%;mix-blend-mode:screen;
+  background:conic-gradient(from 0deg,rgba(180,255,57,.16),transparent 28%,rgba(122,92,255,.15) 55%,transparent 80%,rgba(180,255,57,.16))}
+.song-disc-cover{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;
+  object-fit:cover;background:#15181c;
+  box-shadow:0 0 0 5px rgba(6,8,10,.9),0 0 0 6px rgba(255,255,255,.06),0 0 26px rgba(180,255,57,.27);
+  animation:discSpin 90s linear infinite reverse}
+@keyframes discSpin{to{transform:rotate(360deg)}}
+.song-info h4{margin:0 0 8px;font-size:16px;color:#f0f2ee}
+.song-info p{margin:0;font-size:12.6px;line-height:1.78;color:rgba(255,255,255,.56)}
+.song-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.song-player{margin-top:20px}
+.song-player iframe{width:100%;height:430px;border:0;border-radius:18px;background:#0a0c10;display:block}
+.song-empty{margin-top:20px;padding:26px 20px;border-radius:18px;text-align:center;
+  border:1px dashed rgba(255,255,255,.15);color:rgba(255,255,255,.46);font-size:12.5px;line-height:1.85}
+.song-list{margin-top:18px;text-align:left}
+.song-list ol{list-style:none;margin:0;padding:0;counter-reset:tr}
+.song-list li{counter-increment:tr}
+.song-list a{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;
+  color:#e7eae4;font-size:13.4px;text-decoration:none;
+  border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.025);
+  margin-bottom:5px;transition:background .2s,border-color .2s;
+}
+.song-list a::before{
+  content:counter(tr,decimal-leading-zero);flex:0 0 auto;
+  font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.34);width:20px;
+}
+.song-list a::after{content:"♪";margin-left:auto;color:rgba(180,255,57,.55);font-size:13px}
+.song-list a:active{background:rgba(180,255,57,.1);border-color:rgba(180,255,57,.34)}
+.song-list a.on{background:rgba(180,255,57,.12);border-color:rgba(180,255,57,.42);color:#f4ffe4}
+.song-list a.on::before{color:var(--acid)}
+.song-bar{
+  display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;
+  border-radius:16px;border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+}
+.song-bar .sc{
+  flex:0 0 auto;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:11px;
+  color:#0a0c0e;background:var(--acid);border:none;display:grid;place-items:center;
+  box-shadow:0 4px 14px rgba(180,255,57,.28);
+}
+.song-bar .sc.ghost{background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);box-shadow:none}
+.song-now{font-size:12px;color:rgba(255,255,255,.8);flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-prog{flex:0 0 26%;height:3px;border-radius:2px;background:rgba(255,255,255,.13);overflow:hidden}
+.song-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acid),#e8ffb8)}
+.song-time{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.36);flex:0 0 auto}
+
+.song-list-hint{font-size:11.5px;color:rgba(255,255,255,.36);margin:0 0 10px}
+.song-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.song-tabs button{
+  flex:0 0 auto;cursor:pointer;font-family:inherit;font-size:12.2px;letter-spacing:.02em;
+  padding:7px 13px;border-radius:999px;color:rgba(255,255,255,.66);
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);
+  transition:background .2s,border-color .2s,color .2s;
+}
+.song-tabs button:hover{color:#eef1ea;border-color:rgba(255,255,255,.22)}
+.song-tabs button.on{
+  color:#0c0f0a;background:var(--acid);border-color:var(--acid);font-weight:600;
+}
+.song-tabs button.on::before{content:"";}
+.song-list .t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.song-list .t b{font-weight:500;font-size:13.4px;color:#eef1ea;letter-spacing:.01em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-list .t i{font-style:normal;font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,.34);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-list a.on .t b{color:#f6ffdd}
+.song-list a.on .t i{color:rgba(180,255,57,.62)}
+
+@media (max-width:820px){
+  .song-disc{width:118px;height:118px}
+  .song-disc-cover{width:72px;height:72px;margin:-36px 0 0 -36px}
+}
+@media (max-width:820px){
+  .nav-song{padding:7px 11px;font-size:10.5px;letter-spacing:0}
+  .mobile-menu .nav-song{
+    display:flex;width:100%;align-items:center;justify-content:space-between;
+    font-family:inherit;font-size:15.5px;font-weight:600;color:var(--txt-dim);
+    padding:13px 2px;border:none;border-bottom:1px solid rgba(255,255,255,.055);
+    border-radius:0;background:none;box-shadow:none;
+  }
+  .mobile-menu .nav-song::after{content:"›";color:var(--txt-mute);font-size:18px;font-family:var(--mono);margin-left:auto}
+  .song-body{grid-template-columns:1fr;justify-items:center;text-align:center;gap:18px}
+  .song-disc{width:148px;height:148px}
+  .song-actions{justify-content:center}
+  .song-panel{padding:18px 16px 20px;border-radius:22px}
+  .song-player iframe{height:min(430px,62vh)}
+}
+/* ===== 手机端作品卡：一排两个，点开再看全部 ===== */
+@media (max-width:820px){
+  .showcase .wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+  .show-head{grid-column:1 / -1}
+  .show-card,.show-card.flip{grid-template-columns:1fr;grid-column:auto;margin-top:0;border-radius:16px;cursor:pointer;transition:border-color .25s,background .25s}
+  .show-card.flip .show-visual{order:0;border-left:none}
+  .show-card+.show-card{margin-top:0}
+  .show-card:hover{box-shadow:none}
+  .show-visual{padding:10px 10px;border-bottom:none;height:104px;overflow:hidden}
+  .show-visual svg{max-width:100%;max-height:100px;width:auto;height:auto}
+  .show-visual > *{max-width:100%;max-height:100px}
+  .show-ver,.live-badge{display:none}
+  .logo-badge{left:6px;bottom:5px;height:30px;max-width:64%;opacity:.88}
+  .logo-badge.sq{width:34px;border-radius:9px}
+  .show-card.open .logo-badge{height:24px;left:6px;bottom:4px}
+  .show-card.open .logo-badge.sq{width:28px}
+  .show-body{padding:10px 12px 12px}
+  .show-body h3{font-size:13.4px;line-height:1.4;margin:0;letter-spacing:0;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .show-body h3 i,.show-body>p,.spec-list,.chips,.dl,.sequel,.stop-badge{display:none}
+  .show-card{position:relative}
+  .show-card::after{
+    content:"点开看详情 ›";position:absolute;right:8px;left:auto;top:8px;bottom:auto;z-index:5;
+    display:inline-block;width:auto;height:auto;white-space:nowrap;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;line-height:1;
+    padding:4px 7px;border-radius:6px;color:var(--acid);
+    background:rgba(8,9,11,.78);border:1px solid rgba(180,255,57,.3);
+  }
+  /* —— 展开态：上面一整块「游戏画面」，点画面直接进游戏 —— */
+  .show-card.open{grid-column:1 / -1;background:var(--surface-2);grid-template-columns:1fr}
+  .show-card.open .show-visual{
+    order:0!important;display:flex;align-items:center;justify-content:center;
+    padding:0;height:auto;aspect-ratio:4 / 3;min-height:0;
+    border-right:none;border-bottom:1px solid var(--line);overflow:hidden;
+    background:radial-gradient(circle at 50% 38%,rgba(122,92,255,.16),transparent 66%),#07080b;
+  }
+  .show-card.open .show-visual > svg{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0}
+  .show-card.open .show-visual > *{max-width:100%;max-height:none}
+  .show-card.open .show-visual > img.nr2-shot{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:50% 42%}
+  .show-card.open .show-visual > .wip-icon,
+  .show-card.open .show-visual > .hl-icon{width:min(56%,210px);height:auto}
+  .show-card.open .show-visual > svg.wip-bg{display:none}
+  .show-card.open .logo-badge,
+  .show-card.open .live-badge,
+  .show-card.open .show-ver{display:none}
+  .show-card.open .nr2-tag{display:none}
+  .show-card.open .stop-badge{z-index:7;display:block;pointer-events:none}
+
+  /* 点画面 → 直接进游戏 */
+  .play-hit{
+    position:absolute;inset:0;z-index:6;
+    flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;
+    padding:0 12px 18px;box-sizing:border-box;
+    text-decoration:none;color:#f2ffe0;
+    background:linear-gradient(180deg,rgba(4,6,9,0) 40%,rgba(4,6,9,.34) 70%,rgba(4,6,9,.78) 100%);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .show-card.open .play-hit{display:flex}
+  .play-hit b{
+    display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-weight:700;
+    font-size:12.5px;letter-spacing:.06em;padding:9px 17px;border-radius:99px;
+    color:#0a0c08;background:var(--acid);
+    box-shadow:0 10px 26px rgba(180,255,57,.3),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .play-hit b::before{content:"\25B6";font-size:9px;transform:translateY(-1px)}
+  .play-hit span{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:rgba(255,255,255,.62)}
+
+  .show-card.open .show-body{
+    grid-column:1 / -1;display:flex;flex-direction:column;padding:15px 14px 14px;min-width:0;
+  }
+  .show-card.open .show-body h3{
+    font-size:17px;line-height:1.36;margin-bottom:8px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .show-card.open .show-body h3 i{display:block;font-size:9.4px;letter-spacing:.1em;margin-top:5px}
+  .show-card.open .show-body>p{
+    display:block;font-size:12.7px;line-height:1.75;margin-bottom:12px;color:var(--txt-dim);
+    -webkit-line-clamp:unset;overflow:visible;
+  }
+  .show-card.open .spec-list{display:none}
+  .show-card.open .chips{display:flex;gap:5px;margin-bottom:12px;max-height:none}
+  .show-card.open .chip{font-size:9.6px;padding:4px 8px;border-radius:7px}
+  .show-card.open .dl{display:block;margin:0;padding-top:12px;border-top:1px solid var(--line)}
+  .show-card.open .dl-row{gap:8px}
+  .show-card.open .dl-btn{flex:1 1 44%;justify-content:center;padding:11px 12px;font-size:12.3px;border-radius:11px}
+  .show-card.open .dl-meta{width:100%;font-size:10.4px;line-height:1.6}
+  .show-card.open .dl-note{display:block;font-size:10.6px;line-height:1.65;margin-top:8px}
+  .show-card.open .sequel{display:block;margin-top:10px;padding:10px 11px;border-radius:11px}
+  .show-card.open .sequel p{font-size:10.8px;line-height:1.6;margin-bottom:8px}
+  .show-card.open .sequel-head b{font-size:12px}
+  .show-card.open::after{
+    content:"收起 ▲";z-index:8;color:rgba(255,255,255,.55);right:8px;left:auto;top:8px;bottom:auto;
+    font-size:9px;padding:4px 7px;background:rgba(8,9,11,.7);
+  }
+
+  /* —— 小窗预览：画面自己在动（推拉 + 扫光 + 扫描线） —— */
+  .show-card .show-visual > svg,
+  .show-card .show-visual > img.nr2-shot,
+  .show-card .show-visual > .wip-icon,
+  .show-card .show-visual > .hl-icon{transform-origin:50% 52%}
+  .show-card.pv .show-visual > svg,
+  .show-card.pv .show-visual > img.nr2-shot{animation:pvKB 13s ease-in-out infinite alternate}
+  .show-card.pv .show-visual > .wip-icon,
+  .show-card.pv .show-visual > .hl-icon{animation:pvKB2 11s ease-in-out infinite alternate}
+  .show-visual::before{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.45;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,rgba(255,255,255,0) 1px 3px);
+  }
+  .pv-sheen{
+    position:absolute;inset:-20% -60%;z-index:2;pointer-events:none;opacity:0;
+    background:linear-gradient(102deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.14) 50%,rgba(255,255,255,0) 62%);
+    transform:translate3d(-40%,0,0);
+  }
+  .show-card.pv .pv-sheen{animation:pvSheen 7.5s ease-in-out infinite}
+}
+
+@keyframes pvKB{
+  from{transform:scale(1.02) translate3d(-1.4%,1.1%,0)}
+  to{transform:scale(1.12) translate3d(1.4%,-1.1%,0)}
+}
+@keyframes pvKB2{
+  from{transform:scale(1.01) rotate(-.4deg)}
+  to{transform:scale(1.06) rotate(.4deg)}
+}
+@keyframes pvSheen{
+  0%{opacity:0;transform:translate3d(-40%,0,0)}
+  16%{opacity:.85}
+  50%{opacity:.85}
+  68%{opacity:0;transform:translate3d(40%,0,0)}
+  100%{opacity:0;transform:translate3d(40%,0,0)}
+}
+@media (prefers-reduced-motion: reduce){
+  .show-card.pv .show-visual > *{animation:none!important}
+  .show-card.pv .pv-sheen{animation:none!important;display:none}
+}
+
+/* ==================== 散落的小贴纸 ==================== */
+.pin{position:absolute;z-index:3;width:var(--pw,88px);height:auto;opacity:.92;
+  transform:rotate(var(--rot,0deg));transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .35s;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.pin:hover{transform:rotate(0deg) scale(1.4);opacity:1;z-index:9}
+.hl-card .show-visual,.qcard,.tl-item,.member{position:relative}
+.hl-card .show-visual .pin{right:20px;bottom:34px;--pw:82px;--rot:-7deg}
+.qcard .pin{right:12px;top:10px;--pw:120px;--rot:4deg}
+.tl-item .pin{right:6px;top:2px;--pw:152px;--rot:3deg}
+.member .pin{right:14px;top:12px;--pw:56px;--rot:6deg}
+@media(max-width:1060px){.tl-item .pin{display:none}}
+@media(max-width:820px){
+  .hl-card .show-visual .pin{display:none}
+  .member .pin{--pw:44px;right:10px;top:9px}
+  .qcard .pin{--pw:66px;right:9px;top:8px}
+}
+
+
+/* 续作预告卡：霓虹冲刺 2 单开一张，粉色边框跟正片区分 */
+.nr2-card{border-color:rgba(255,77,109,.34)}
+.nr2-card:hover{border-color:rgba(255,77,109,.55);box-shadow:0 34px 80px rgba(255,46,110,.14)}
+.nr2-card .show-visual{padding:0;display:block;background:#08050c}
+.nr2-card .show-visual img.nr2-shot{width:100%;height:100%;object-fit:cover;display:block;opacity:.95}
+.nr2-card .show-visual::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,46,110,.08),rgba(8,5,12,.52));
+}
+.nr2-tag{
+  position:absolute;left:20px;bottom:18px;z-index:4;
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;padding:5px 10px;border-radius:7px;
+  color:#ffb3c2;background:rgba(255,46,110,.16);border:1px solid rgba(255,77,109,.42);
+}
+.nr2-tag.live{color:#b4ff39;background:rgba(180,255,57,.14);border-color:rgba(180,255,57,.42)}
+.nr2-card .show-ver{color:#ffb3c2;border-color:rgba(255,77,109,.34);background:rgba(20,6,14,.78)}
+@media (max-width:820px){
+  .nr2-card .show-visual{padding:0;height:104px}
+  .nr2-card .show-visual img.nr2-shot{height:104px}
+  .nr2-tag{left:6px;bottom:5px;font-size:8.5px;padding:3px 6px;letter-spacing:.1em}
+  /* nr2 展开态现在跟其它卡统一，旧的横幅规则删掉 */
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="glow"></div>
+
+<!-- ==================== 导航 ==================== -->
+<header id="header">
+  <div class="nav">
+    <a href="#top" class="logo">
+      <div class="logo-mark"><img src="assets/m_DdDabnH13oIVfvxxn1kc4qbBn4d.png" alt="GG 工作室标志" /></div>
+      <div>GG 工作室<small>GG Studio</small></div>
+    </a>
+    <nav class="nav-links">
+      <a href="#about">为什么就这九个</a>
+      <a href="#work">作品</a>
+      <a href="#inside">里面有什么</a>
+      <a href="#download">下载</a>
+      <a href="#team">谁做的</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <button class="nav-song" id="musicOpen">♪ 点歌</button>
+    <a href="#work" class="nav-cta">看作品</a>
+    <button class="burger" id="burger" aria-label="菜单"><span></span><span></span></button>
+  </div>
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="#about">为什么就这九个</a>
+    <a href="#work">九件作品</a>
+    <a href="#inside">里面有什么</a>
+    <a href="#download">下载</a>
+    <a href="#team">谁做的</a>
+    <a href="#contact">联系</a>
+    <button class="nav-song" id="musicOpenMobile" style="text-align:left">♪ 点歌台</button>
+  </nav>
+</header>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero" id="top">
+  <canvas id="stars"></canvas>
+  <div class="wrap hero-inner">
+    <div class="badge">
+      <i class="pulse"></i>
+      豆包 AI 敲出来的站 · 不是模板
+    </div>
+    <h1>
+      <span class="line"><span>欢迎来到</span></span>
+      <span class="line"><span class="grad">勾勾的小站</span></span>
+    </h1>
+    <p class="hero-sub">
+      这个站是豆包 AI 一行一行写出来的。作品能点开玩，歌能直接放，链接能下载。
+    </p>
+    <p class="hero-sub" style="margin-top:-22px">
+      这里要感谢豆包维护人员：服务器挂了、接口抽风、半夜被叫起来修，都是他们先顶着。
+      所以<b>要是哪天下载链接点开是 404，别怪我，怪豆包</b>。
+    </p>
+    <div class="hero-actions">
+      <a href="#work" class="btn btn-primary">
+        看这九件作品
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="#inside" class="btn btn-ghost">它们里面都有什么</a>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL<i></i></div>
+</section>
+
+<!-- ==================== 跑马灯 ==================== -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>八个作品在跑</span><span>一个已停更</span><span>假系统</span><span>3D 沙盒</span><span>雨夜小唐人街</span><span>突入作战</span><span>蹬墙跑打枪</span><span>传送门能穿了</span><span>半条命也 2D 了</span><span>霓虹里往下潜</span><span>甜瓜游乐场</span><span>能点外卖</span><span>还能被关起来</span>
+    <span>八个作品在跑</span><span>一个已停更</span><span>假系统</span><span>3D 沙盒</span><span>雨夜小唐人街</span><span>突入作战</span><span>蹬墙跑打枪</span><span>传送门能穿了</span><span>半条命也 2D 了</span><span>霓虹里往下潜</span><span>甜瓜游乐场</span><span>能点外卖</span><span>还能被关起来</span>
+  </div>
+</div>
+
+<!-- ==================== 关于 ==================== -->
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div class="about-copy reveal">
+      <div class="eyebrow">为什么就这九个 / 01</div>
+      <h2 class="sec-title">本来是整蛊朋友的，<br>后来没收住。</h2>
+      <p>2026 年 9 月，这个项目的第一行代码只是为了骗一个叫韩韩的朋友：做了一个假手机界面，让他以为我拿了台 iPhone。当天就被拆穿了，但我不太甘心。</p>
+      <p>于是它开始长大。先是加了一个假的应用商店，然后是假游戏，然后整座城市都长出来了。<b>到今天，它已经不像恶作剧，更像一个被反复续命的系统。</b></p>
+      <div class="about-quote">
+        “在命令提示符里输入 /hh，它会告诉你：这个项目建立于 9 月，本来是为了整蛊韩韩，现在已经是一个独立项目。”
+        <small>—— 藏在系统里的原话，没改过</small>
+      </div>
+      <p>第二件东西完全是另一个路子：既然假系统里能塞游戏，那不如真拿引擎做一个。<b>于是有了《GG's mod》——用 Godot 做的 3D 沙盒，界面照着 Garry's Mod 抄</b>，能导出成电脑上的 exe、手机能装的 apk，最近还补了个 Linux 版。</p>
+      <p>第三件是个岔路：有一阵子迷上了《甜瓜游乐场》，就拿 Godot 仿了一个 2D 沙盒出来。修到第五轮之后卡在导出包和引擎版本对不上，越修越烦，就停在那儿了。<b>没有删，但也不打算再动。</b></p>
+      <p>第四、第五件是另一条线：想看看<b>一个 HTML 文件在浏览器里到底能扛多重的 3D</b>。于是先有了那条下着雨的小唐人街 —— 红灯笼、面摊、义体诊所、能开走的悬浮车；又有了那个照着《严阵以待》做的突入小游戏 —— 五章剧情、五把枪、人质不能打。两个都不装、双击就开。</p>
+      <p>第六件（就是作品 06）是同一路的加强版：干脆把“身法”当卖点，二段跳、蹬墙跑、滑铲、空中冲刺全塞进去，枪升到十一把、刀四把，切刀要转一圈。</p>
+      <p>第七件回到 2D：把《传送门》做成一蓝一橙两扇门都能自己打的横版游戏，16 关，穿门时速度会按两门夹角转过去 —— 这个机制一上手就停不下来。</p>
+      <p>第八件是最费劲的一件：把《半条命》整条剧情线压成横版 —— 从十七号城市的车站开始，撬棍、手枪、SMG 换着打，僵尸、猎头蟹、快速僵尸和联合军轮流上，中间夹着克莱纳、伊莱和爱丽克斯的无线电。<b>字幕是一个字一个字打出来的</b>，听完再按键往下走。六章连成一条路，最后一章叫「我们不进莱温霍姆…」，名字是玩笑，进去了还是有东西在等你。</p>
+      <p>第九件是唯一一个不靠新场景、只靠“再打一波”撑着的：肉鸽射击《NEON DIVE》。顶过一波抽一张词条卡，稀有和传说混在一起，抽歪了也是你的命；挨枪会在屏幕边上弹箭头，告诉你谁在哪个方向开的火 —— 这个功能一开始是给我自己看的，因为老是被背后偷袭。</p>
+      <p>所以 GG 工作室没有作品集、没有案例、没有第十个坑 —— 霓虹冲刺 2 那张粉色卡只是预告，不算编号。<b>九件东西：八件在改，一件停在十一月。</b></p>
+    </div>
+    <div class="about-cards">
+      <div class="acard reveal">
+        <div class="acard-num">A.</div>
+        <div>
+          <h4>全部塞进一个文件</h4>
+          <p>没有服务器、没有接口、没有安装包。一个 HTML 文件双击就开机，发给谁都能直接跑起来。</p>
+        </div>
+      </div>
+      <div class="acard reveal">
+        <div class="acard-num">B.</div>
+        <div>
+          <h4>不用外部图库</h4>
+          <p>图标、界面、城市、车、店招，全是代码画出来的。图挂了也不影响它开机。</p>
+        </div>
+      </div>
+      <div class="acard reveal">
+        <div class="acard-num">C.</div>
+        <div>
+          <h4>每个版本都能打开</h4>
+          <p>改坏了就回退，回退不了就重写。版本号已经爬到 v387，旧版本都留着当纪念。</p>
+        </div>
+      </div>
+      <div class="acard reveal">
+        <div class="acard-num">D.</div>
+        <div>
+          <h4>没有截止日期</h4>
+          <p>没有甲方、没有排期、没有验收。想到什么就往里加，加坏了第二天再修。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 唯一作品 ==================== -->
+<section class="showcase" id="work">
+  <div class="wrap">
+    <div class="show-head">
+      <div class="reveal">
+        <div class="eyebrow">作品 / 02</div>
+        <h2 class="sec-title">九件东西，<br>八件还在跑。</h2>
+      </div>
+      <p class="sec-sub reveal">作品 01 是一套假装成手机的系统，作品 02 是它外面那个 3D 沙盒，作品 03 是一个做了一半就停下的 2D 沙盒，作品 04 和 05 是两个直接跑在浏览器里的 3D 小游戏，作品 06 是一个专练身法的霓虹射击场，作品 07《Portal 1.5》是刚做出来的 16 关 2D 传送门，作品 08《半条命 2D》是把一整条剧情线压成横版的六章故事关，作品 09《NEON DIVE》是那个抽词条的肉鸽射击。放一起看，比较清楚我们为什么就做这几件。后面那张粉框卡不算编号，是《霓虹冲刺 2》的 DEMO 预告。</p>
+    </div>
+
+    <div class="show-card reveal">
+      <div class="show-visual">
+        <span class="show-ver">01 · v387 / 假iOS 26.60</span>
+        <img class="logo-badge" src="assets/m_Yf3KbdyyNoTFRZx5PtGcWWlYnoh.png" alt="Fake iOS 26 手写标">
+        <svg viewBox="0 0 240 480" aria-label="假 iOS 26.60 界面示意">
+          <defs>
+            <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2a2d36"/><stop offset="1" stop-color="#14161b"/>
+            </linearGradient>
+            <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#12182a"/><stop offset="1" stop-color="#0a0d15"/>
+            </linearGradient>
+            <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#b4ff39"/><stop offset="1" stop-color="#6ecb00"/>
+            </linearGradient>
+          </defs>
+          <!-- 机身 -->
+          <rect x="10" y="8" width="220" height="464" rx="46" fill="url(#phone)" stroke="#3d424e" stroke-width="1.6"/>
+          <!-- 屏幕 -->
+          <rect x="20" y="18" width="200" height="444" rx="38" fill="url(#screen)"/>
+          <!-- 灵动岛 -->
+          <rect x="92" y="32" width="56" height="16" rx="8" fill="#05060a"/>
+          <circle cx="140" cy="40" r="2.6" fill="#2a3346"/>
+          <!-- 状态栏 -->
+          <text x="38" y="46" font-family="Space Grotesk,monospace" font-size="10" fill="#dfe6ee">9:41</text>
+          <g fill="#dfe6ee" opacity=".85">
+            <rect x="168" y="38" width="16" height="7" rx="2"/><rect x="188" y="38" width="3" height="7" rx="1"/>
+          </g>
+          <!-- 天气小组件 -->
+          <rect x="38" y="66" width="164" height="86" rx="18" fill="#1a2233" stroke="#2b3550"/>
+          <text x="54" y="96" font-family="Space Grotesk,monospace" font-size="9" fill="#7f8ba8" letter-spacing="1.6">重庆</text>
+          <text x="54" y="128" font-family="Space Grotesk,monospace" font-size="30" fill="#eaf0f8">18°</text>
+          <text x="54" y="144" font-family="Space Grotesk,monospace" font-size="8.5" fill="#7f8ba8">多云 · 有点像要下雨</text>
+          <circle cx="176" cy="102" r="16" fill="url(#orb)" opacity=".9"/>
+          <!-- 应用图标 -->
+          <g>
+            <rect x="38" y="170" width="38" height="38" rx="11" fill="#b4ff39"/>
+            <rect x="90" y="170" width="38" height="38" rx="11" fill="#7a5cff"/>
+            <rect x="142" y="170" width="38" height="38" rx="11" fill="#ff4d6d"/>
+            <rect x="38" y="222" width="38" height="38" rx="11" fill="#39d5ff"/>
+            <rect x="90" y="222" width="38" height="38" rx="11" fill="#f0c86b"/>
+            <rect x="142" y="222" width="38" height="38" rx="11" fill="#1e2430" stroke="#39435a"/>
+            <text x="96" y="195" font-family="Space Grotesk,monospace" font-size="11" fill="#08090b" font-weight="700">S</text>
+            <text x="148" y="195" font-family="Space Grotesk,monospace" font-size="11" fill="#fff" font-weight="700">P</text>
+            <text x="44" y="195" font-family="Space Grotesk,monospace" font-size="11" fill="#08090b" font-weight="700">城</text>
+          </g>
+          <!-- Dock -->
+          <rect x="38" y="396" width="142" height="52" rx="20" fill="#161b25" stroke="#252c3a"/>
+          <g>
+            <rect x="50" y="408" width="28" height="28" rx="9" fill="#b4ff39" opacity=".9"/>
+            <rect x="86" y="408" width="28" height="28" rx="9" fill="#7a5cff" opacity=".9"/>
+            <rect x="122" y="408" width="28" height="28" rx="9" fill="#39d5ff" opacity=".9"/>
+          </g>
+          <!-- Home 条 -->
+          <rect x="92" y="452" width="56" height="4" rx="2" fill="#dfe6ee" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="show-body">
+        <h3>一个会开机、会存档、会扣你钱的假手机<i>FAKE IOS 26.60 · SINGLE FILE BUILD</i></h3>
+        <p>打开就是一台手机。解锁、翻主屏、开应用、进游戏、在城里走路、在地铁上叫外卖。<b>所有东西都在同一个文件里</b>，包括那台假装是 Steam 的商店，和那座叫热狗城的城市。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">单文件网页</dd></div>
+          <div class="spec"><dt>体积</dt><dd>约 13.1 MB</dd></div>
+          <div class="spec"><dt>外部依赖</dt><dd class="hi">0</dd></div>
+          <div class="spec"><dt>版本</dt><dd class="hi">v387 · 系统 26.60</dd></div>
+          <div class="spec"><dt>首次建立</dt><dd>2026 年 9 月</dd></div>
+          <div class="spec"><dt>状态</dt><dd>还在改，没人催</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">桌面系统</span>
+          <span class="chip on">假商店</span>
+          <span class="chip on">2D 城市</span>
+          <span class="chip">Steam 成就</span>
+          <span class="chip">地铁</span>
+          <span class="chip">外卖</span>
+          <span class="chip">电视台</span>
+          <span class="chip">彩蛋</span>
+        </div>
+
+        <div class="dl" id="play">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="games/fake-ios/" target="_blank" rel="noopener">
+              在线打开 v387
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <a class="btn btn-ghost dl-btn" href="games/fake-ios/index.html" target="_blank" rel="noopener">下载整个文件</a>
+            <div class="dl-meta">
+              <b>13.1 MB</b> · 单文件 · v387 · 系统 26.60<br>
+              手机电脑都能开
+            </div>
+          </div>
+          <p class="dl-note">
+            不用安装，点开就是一台手机。<b>第一次加载会慢几秒</b>，因为整套系统都塞在这一个文件里。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 02：GG's mod（3D 沙盒） -->
+    <div class="show-card flip reveal">
+      <div class="show-visual">
+        <span class="show-ver">02 · V2.27 / exe + apk</span>
+        <svg viewBox="0 0 320 300" aria-label="GG's mod 3D 沙盒场景示意">
+          <defs>
+            <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0e1620"/><stop offset="1" stop-color="#080c11"/>
+            </linearGradient>
+            <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d4ff6e"/><stop offset="1" stop-color="#9be82a"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="300" rx="16" fill="url(#sk)"/>
+
+          <!-- 等距地面 -->
+          <path d="M160 165 296 233 160 300 24 233Z" fill="#132234" opacity=".85"/>
+          <g stroke="#39d5ff" stroke-width=".8" opacity=".28">
+            <path d="M194 182 58 250M228 199 92 267M262 216 126 284"/>
+            <path d="M126 182 262 250M92 199 228 267M58 216 194 284"/>
+            <path d="M160 165 296 233 160 300 24 233Z" fill="none"/>
+          </g>
+
+          <!-- 立方体塔（两个） -->
+          <g>
+            <path d="M86 181 120 198 120 232 86 215Z" fill="#4f7a12"/>
+            <path d="M120 198 154 181 154 215 120 232Z" fill="#6b9d1c"/>
+            <path d="M120 164 154 181 120 198 86 181Z" fill="url(#cubeTop)"/>
+            <path d="M86 147 120 164 120 198 86 181Z" fill="#3f620f"/>
+            <path d="M120 164 154 147 154 181 120 198Z" fill="#578915"/>
+            <path d="M120 130 154 147 120 164 86 147Z" fill="#c9fa62"/>
+          </g>
+          <!-- 右侧单个立方体 -->
+          <g>
+            <path d="M180 226 212 242 212 272 180 256Z" fill="#5b4a8f"/>
+            <path d="M212 242 244 226 244 256 212 272Z" fill="#7561b3"/>
+            <path d="M212 210 244 226 212 242 180 226Z" fill="#8f7ae0"/>
+          </g>
+
+          <!-- 橙色小人 -->
+          <g>
+            <rect x="256" y="196" width="12" height="22" rx="4" fill="#ff9a3c"/>
+            <circle cx="262" cy="189" r="7" fill="#ffb066"/>
+            <rect x="258" y="189" width="9" height="4" rx="2" fill="#0e1620" opacity=".8"/>
+            <rect x="256" y="216" width="5" height="12" rx="2.4" fill="#e2631a"/>
+            <rect x="264" y="216" width="5" height="12" rx="2.4" fill="#e2631a"/>
+            <ellipse cx="262" cy="230" rx="16" ry="4" fill="#000" opacity=".35"/>
+          </g>
+
+          <!-- 血泊 -->
+          <ellipse cx="150" cy="268" rx="20" ry="6" fill="#8e1a2c" opacity=".55"/>
+          <ellipse cx="144" cy="266" rx="7" ry="2.4" fill="#c42a41" opacity=".5"/>
+
+          <!-- HUD 顶部 -->
+          <text x="20" y="30" font-family="Space Grotesk,monospace" font-size="9" fill="#6d8699" letter-spacing="2">GG'S MOD</text>
+          <text x="20" y="44" font-family="Space Grotesk,monospace" font-size="11" fill="#b4ff39" letter-spacing="1">V2.27</text>
+          <rect x="240" y="18" width="60" height="20" rx="6" fill="#152230" stroke="#24384a"/>
+          <text x="250" y="32" font-family="Space Grotesk,monospace" font-size="9" fill="#8fa6b8">地图 · 城市</text>
+
+          <!-- 准星 -->
+          <g stroke="#e8f4ff" stroke-width="1.6" opacity=".75" stroke-linecap="round">
+            <path d="M160 128v8M160 152v8M136 144h8M176 144h8"/>
+          </g>
+
+          <!-- 底部武器栏 -->
+          <g>
+            <rect x="86" y="266" width="148" height="22" rx="7" fill="#101a24" stroke="#24384a"/>
+            <g fill="#22303e">
+              <rect x="94" y="272" width="12" height="10" rx="2"/>
+              <rect x="110" y="272" width="12" height="10" rx="2"/>
+              <rect x="126" y="272" width="12" height="10" rx="2"/>
+              <rect x="202" y="272" width="12" height="10" rx="2"/>
+              <rect x="218" y="272" width="12" height="10" rx="2"/>
+            </g>
+            <rect x="142" y="271" width="52" height="12" rx="3" fill="#b4ff39" opacity=".85"/>
+          </g>
+        </svg>
+      </div>
+      <div class="show-body">
+        <h3>一个 3D 沙盒，界面照着 GMod 抄<i>GG'S MOD · GODOT BUILD · V2.27</i></h3>
+        <p>电脑上双击就能开，手机能装 apk。进去是一张城市地图，底下一条武器栏，ESC 弹出左边竖排的暂停菜单。能开枪、能拖着东西走，<b>还能自己建地图、把现成的地图导进来接着改</b>。打起来血会留在墙上，打久了胳膊会掉。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">exe / apk / Linux</dd></div>
+          <div class="spec"><dt>引擎</dt><dd>Godot</dd></div>
+          <div class="spec"><dt>界面版本</dt><dd class="hi">V2.27</dd></div>
+          <div class="spec"><dt>成就</dt><dd>29 格</dd></div>
+          <div class="spec"><dt>手机按键</dt><dd class="hi">16 键，可自己排</dd></div>
+          <div class="spec"><dt>地图</dt><dd class="hi">能自己造</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">断肢</span>
+          <span class="chip on">血泊与刀痕</span>
+          <span class="chip">尸体十秒清</span>
+          <span class="chip">枪模贴墙</span>
+          <span class="chip">自制地图</span>
+          <span class="chip">成就</span>
+          <span class="chip">鸭子彩蛋</span>
+          <span class="chip">局域网</span>
+        </div>
+
+        <div class="dl" id="download">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="https://aka.doubaocdn.com/s/OwVRJb7jSw" target="_blank" rel="noopener">
+              下载电脑版 exe
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+            </a>
+            <a class="btn btn-ghost dl-btn" href="https://aka.doubaocdn.com/s/Odph2C9hgt" target="_blank" rel="noopener">
+              下载安卓版 apk
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+            </a>
+            <a class="btn btn-ghost dl-btn" href="https://aka.doubaocdn.com/s/CTTbgPPqZ2" target="_blank" rel="noopener">
+              下载 Linux 版
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>233 MB</b> · V2.27 · Windows<br>
+              <b>348 MB</b> · V2.27 · Android · code 38<br>
+              <b>218 MB</b> · V2.27 · Linux x86_64
+            </div>
+          </div>
+          <p class="dl-note">
+            <b>自制作品，和官方的 Garry's Mod 没有关系。</b>安卓安装前要允许一次「未知来源应用」；Linux 那个文件没有后缀，下载后先 <b>右键属性勾上“允许作为程序执行”</b>，或者在终端里 <b>chmod +x</b> 一下再双击。三个包都不小，用 Wi-Fi 下，别烧流量。链接是临时分享，过期了在下面留言。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 03：假甜瓜沙盒（已停更） -->
+    <div class="show-card stopped reveal">
+      <div class="show-visual">
+        <span class="show-ver">03 · 已停更</span>
+        <span class="stop-badge">ARCHIVED</span>
+        <svg viewBox="0 0 300 300" aria-label="假甜瓜沙盒场景示意">
+          <defs>
+            <linearGradient id="melonBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0d1216"/><stop offset="1" stop-color="#080a0d"/>
+            </linearGradient>
+            <linearGradient id="melon" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#9ad45a"/><stop offset="1" stop-color="#6ba733"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="300" rx="16" fill="url(#melonBg)"/>
+          <!-- 网格 -->
+          <g stroke="#4a6b7a" stroke-width=".6" opacity=".16">
+            <path d="M0 60h300M0 120h300M0 180h300M60 0v300M120 0v300M180 0v300M240 0v300"/>
+          </g>
+          <!-- 地面 -->
+          <rect x="0" y="232" width="300" height="68" fill="#12181d"/>
+          <rect x="0" y="232" width="300" height="2" fill="#2b3a44"/>
+          <!-- 木箱 -->
+          <g>
+            <rect x="34" y="192" width="40" height="40" rx="3" fill="#6b5537"/>
+            <rect x="34" y="192" width="40" height="40" rx="3" fill="none" stroke="#8f7448" stroke-width="1.4"/>
+            <path d="M34 212h40M54 192v40" stroke="#8f7448" stroke-width="1.2" opacity=".8"/>
+            <rect x="80" y="204" width="30" height="28" rx="3" fill="#5f4c32"/>
+            <rect x="80" y="204" width="30" height="28" rx="3" fill="none" stroke="#8a7046" stroke-width="1.2"/>
+          </g>
+          <!-- 甜瓜小人 -->
+          <g>
+            <ellipse cx="168" cy="196" rx="20" ry="22" fill="url(#melon)"/>
+            <ellipse cx="168" cy="188" rx="20" ry="14" fill="#aee06b" opacity=".45"/>
+            <circle cx="161" cy="192" r="2.4" fill="#0c1114"/>
+            <circle cx="175" cy="192" r="2.4" fill="#0c1114"/>
+            <path d="M162 202q6 4 12 0" stroke="#0c1114" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <rect x="160" y="216" width="6" height="16" rx="3" fill="#5f9630"/>
+            <rect x="171" y="216" width="6" height="16" rx="3" fill="#5f9630"/>
+            <ellipse cx="168" cy="234" rx="22" ry="4" fill="#000" opacity=".35"/>
+          </g>
+          <!-- 拖拽光标与虚线 -->
+          <path d="M244 88 186 174" stroke="#7fa6bb" stroke-width="1.4" stroke-dasharray="5 4" opacity=".75"/>
+          <path d="M242 82l18 8-9 4 4 9-4 2-4-9-5 6z" fill="#cfe3ee" opacity=".9"/>
+          <!-- 碎片 -->
+          <g fill="#9ad45a" opacity=".55">
+            <rect x="212" y="222" width="8" height="8" rx="1.5" transform="rotate(18 216 226)"/>
+            <rect x="230" y="208" width="6" height="6" rx="1.2" transform="rotate(-24 233 211)"/>
+            <rect x="222" y="238" width="5" height="5" rx="1" transform="rotate(40 224 240)"/>
+          </g>
+          <!-- 已停更斜纹条 -->
+          <g opacity=".5">
+            <path d="M0 300l300-300" stroke="#ff4d6d" stroke-width="1" opacity=".25"/>
+          </g>
+          <text x="20" y="30" font-family="Space Grotesk,monospace" font-size="9" fill="#6d8699" letter-spacing="2">MELON SANDBOX</text>
+          <text x="20" y="44" font-family="Space Grotesk,monospace" font-size="10" fill="#ff8296" letter-spacing="1">已停更</text>
+        </svg>
+      </div>
+      <div class="show-body">
+        <h3>一个仿甜瓜游乐场的 2D 沙盒<i>FAKE MELON SANDBOX · ARCHIVED</i></h3>
+        <p>有一阵子特别想玩《甜瓜游乐场》，就拿 Godot 自己仿了一个：能往场景里丢小人、拖着它们摆姿势、再看着它们被砸飞。<b>修到第五轮之后卡在导出包和引擎版本对不上</b>，越修越烦，就停在那儿了。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>引擎</dt><dd>Godot 4.6.3</dd></div>
+          <div class="spec"><dt>形态</dt><dd>电脑端程序</dd></div>
+          <div class="spec"><dt>状态</dt><dd class="stopped-txt">已停更</dd></div>
+          <div class="spec"><dt>最后动过</dt><dd>2026 年 11 月</dd></div>
+          <div class="spec"><dt>卡在哪</dt><dd>导出模板不匹配</dd></div>
+          <div class="spec"><dt>下载</dt><dd>没放上来</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip">2D 沙盒</span>
+          <span class="chip">拖拽摆姿势</span>
+          <span class="chip">物理</span>
+          <span class="chip">Godot</span>
+          <span class="chip">存档还在硬盘里</span>
+        </div>
+        <div class="dl">
+          <div class="dl-row">
+            <span class="btn dl-btn off" style="cursor:default">已停更 · 暂不提供下载</span>
+          </div>
+          <p class="dl-note">东西没删，只是在硬盘里躺着。哪天真想翻出来玩，跟我说一声。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 04：小唐人街 2077（浏览器 3D） -->
+    <div class="show-card flip reveal">
+      <div class="show-visual">
+        <span class="show-ver">04 · 浏览器 3D / 单文件</span>
+        <svg viewBox="0 0 320 300" aria-label="雨夜小唐人街场景示意">
+          <defs>
+            <linearGradient id="cwSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a0d2b"/><stop offset="1" stop-color="#08060e"/>
+            </linearGradient>
+            <linearGradient id="cwWall" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b0f28"/><stop offset="1" stop-color="#0b0712"/>
+            </linearGradient>
+            <linearGradient id="cwWall2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#160c22"/><stop offset="1" stop-color="#0a0610"/>
+            </linearGradient>
+            <linearGradient id="cwWet" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff3f7a" stop-opacity=".05"/><stop offset=".55" stop-color="#ff3f7a" stop-opacity=".22"/><stop offset="1" stop-color="#39d5ff" stop-opacity=".16"/>
+            </linearGradient>
+            <radialGradient id="cwGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ff5c8a" stop-opacity=".55"/><stop offset="1" stop-color="#ff5c8a" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="cwGlow2" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#39d5ff" stop-opacity=".5"/><stop offset="1" stop-color="#39d5ff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="300" rx="16" fill="url(#cwSky)"/>
+
+          <!-- 远处霓虹雾 -->
+          <ellipse cx="160" cy="126" rx="96" ry="62" fill="url(#cwGlow)" opacity=".5"/>
+          <ellipse cx="150" cy="118" rx="50" ry="34" fill="url(#cwGlow2)" opacity=".55"/>
+
+          <!-- 左右楼体（透视） -->
+          <path d="M0 0 112 122 112 300 0 300Z" fill="url(#cwWall)"/>
+          <path d="M320 0 208 122 208 300 320 300Z" fill="url(#cwWall2)"/>
+          <!-- 楼体窗格 -->
+          <g fill="#39d5ff" opacity=".22">
+            <rect x="16" y="52" width="9" height="13"/><rect x="38" y="72" width="9" height="13"/>
+            <rect x="22" y="122" width="9" height="13"/><rect x="52" y="150" width="9" height="13"/>
+            <rect x="30" y="196" width="9" height="13"/><rect x="64" y="212" width="9" height="13"/>
+          </g>
+          <g fill="#ffb347" opacity=".2">
+            <rect x="264" y="60" width="9" height="13"/><rect x="286" y="88" width="9" height="13"/>
+            <rect x="252" y="146" width="9" height="13"/><rect x="280" y="178" width="9" height="13"/>
+            <rect x="262" y="224" width="9" height="13"/>
+          </g>
+
+          <!-- 街道地面 + 湿反光 -->
+          <path d="M0 300 112 122 208 122 320 300Z" fill="#0a0710"/>
+          <path d="M0 300 112 122 208 122 320 300Z" fill="url(#cwWet)"/>
+          <g stroke="#ff5c8a" stroke-width="2.4" opacity=".3" stroke-linecap="round">
+            <path d="M120 210v52M154 196v72M186 214v46"/>
+          </g>
+          <g stroke="#39d5ff" stroke-width="2" opacity=".22" stroke-linecap="round">
+            <path d="M96 236v34M214 228v38"/>
+          </g>
+
+          <!-- 牌坊 -->
+          <g>
+            <rect x="104" y="128" width="9" height="86" rx="2" fill="#a8203a"/>
+            <rect x="208" y="128" width="9" height="86" rx="2" fill="#a8203a"/>
+            <rect x="96" y="116" width="129" height="15" rx="3" fill="#c02846"/>
+            <rect x="96" y="116" width="129" height="3" rx="1.5" fill="#ffcf5c" opacity=".85"/>
+            <rect x="92" y="104" width="137" height="9" rx="3" fill="#8e1a30"/>
+            <rect x="130" y="120" width="62" height="9" rx="2" fill="#1a0a12" stroke="#ffcf5c" stroke-width=".8"/>
+            <text x="161" y="127.5" font-family="Noto Sans SC,sans-serif" font-size="6.5" fill="#ffcf5c" text-anchor="middle" letter-spacing="1.5">唐人街</text>
+          </g>
+
+          <!-- 灯笼 -->
+          <g>
+            <path d="M126 131v12M161 131v12M196 131v12" stroke="#5e1226" stroke-width="1.2"/>
+            <g fill="#ff3b57">
+              <ellipse cx="126" cy="152" rx="7.5" ry="9.5"/><ellipse cx="161" cy="152" rx="7.5" ry="9.5"/><ellipse cx="196" cy="152" rx="7.5" ry="9.5"/>
+            </g>
+            <g fill="#ffb8c4" opacity=".5">
+              <ellipse cx="126" cy="149" rx="3" ry="4"/><ellipse cx="161" cy="149" rx="3" ry="4"/><ellipse cx="196" cy="149" rx="3" ry="4"/>
+            </g>
+            <g fill="#ffcf5c"><rect x="124" y="141" width="4" height="2"/><rect x="159" y="141" width="4" height="2"/><rect x="194" y="141" width="4" height="2"/><rect x="124" y="160" width="4" height="2"/><rect x="159" y="160" width="4" height="2"/><rect x="194" y="160" width="4" height="2"/></g>
+            <g opacity=".45"><circle cx="126" cy="152" r="14" fill="url(#cwGlow)"/><circle cx="161" cy="152" r="14" fill="url(#cwGlow)"/><circle cx="196" cy="152" r="14" fill="url(#cwGlow)"/></g>
+          </g>
+
+          <!-- 面摊 -->
+          <g>
+            <path d="M24 214 66 196 66 246 24 258Z" fill="#2a1020"/>
+            <path d="M24 214 66 196 66 202 24 220Z" fill="#ff9a3c" opacity=".75"/>
+            <rect x="28" y="228" width="10" height="5" rx="2" fill="#e8ddd0" opacity=".8"/>
+            <rect x="44" y="222" width="8" height="4" rx="2" fill="#ffcf5c" opacity=".7"/>
+            <ellipse cx="34" cy="238" rx="9" ry="3" fill="#ffb347" opacity=".25"/>
+          </g>
+          <!-- 义体诊所霓虹 -->
+          <g>
+            <rect x="250" y="150" width="46" height="66" rx="3" fill="#0d1d24" stroke="#39d5ff" stroke-width="1" opacity=".9"/>
+            <text x="273" y="172" font-family="Noto Sans SC,sans-serif" font-size="9" fill="#39d5ff" text-anchor="middle" letter-spacing="1">義體</text>
+            <text x="273" y="186" font-family="Noto Sans SC,sans-serif" font-size="9" fill="#39d5ff" text-anchor="middle" letter-spacing="1">診所</text>
+            <path d="M262 196h22M262 204h14" stroke="#39d5ff" stroke-width="1" opacity=".5"/>
+            <ellipse cx="273" cy="182" rx="26" ry="40" fill="url(#cwGlow2)" opacity=".5"/>
+          </g>
+
+          <!-- 悬浮车 -->
+          <g>
+            <ellipse cx="232" cy="86" rx="26" ry="9" fill="#1b2230" stroke="#3a4a5e" stroke-width="1"/>
+            <path d="M212 82q20-12 40 0" fill="#232c3c"/>
+            <circle cx="212" cy="88" r="3" fill="#ff5c5c"/><circle cx="252" cy="88" r="3" fill="#ff5c5c"/>
+            <ellipse cx="232" cy="96" rx="22" ry="4" fill="#39d5ff" opacity=".35"/>
+          </g>
+
+          <!-- 雨丝 -->
+          <g stroke="#bfe6ff" stroke-width=".8" opacity=".3" stroke-linecap="round">
+            <path d="M46 8 38 52M78 26 70 66M110 6 102 40M148 18 140 56M188 8 180 46M222 22 214 58M256 4 248 44M288 16 280 54"/>
+            <path d="M64 84 58 112M132 96 126 124M196 90 190 118M268 96 262 122"/>
+            <path d="M30 148 24 176M86 160 80 188M244 158 238 186M298 150 292 178"/>
+          </g>
+
+          <!-- HUD -->
+          <text x="18" y="26" font-family="Space Grotesk,monospace" font-size="9" fill="#7a6e8a" letter-spacing="2">小唐人街 · 2077</text>
+          <g stroke="#b4ff39" stroke-width="1.4" opacity=".7">
+            <path d="M160 152v14M160 190v14M131 178h14M175 178h14"/>
+            <circle cx="160" cy="178" r="2" fill="#b4ff39" stroke="none"/>
+          </g>
+        </svg>
+      </div>
+      <div class="show-body">
+        <h3>一条雨夜小唐人街，能开走悬浮车<i>CHINATOWN 2077 · BROWSER 3D · SINGLE FILE</i></h3>
+        <p>第一人称走在街上：红灯笼牌坊、热汤面摊、义体诊所的青色招牌，地上的水一直在反光，雨没停过。打开义体面板能换七件东西，<b>但容量只有 24</b> —— 装上螳螂刀，光学迷彩就得卸下来。街角有军械黑市，八把枪里四把是“不朽”的；路边停两辆浮空车，按 F 上去就能开走。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">单文件网页</dd></div>
+          <div class="spec"><dt>引擎</dt><dd>Three.js（内联）</dd></div>
+          <div class="spec"><dt>义体</dt><dd class="hi">7 件 · 容量 24</dd></div>
+          <div class="spec"><dt>军械</dt><dd>8 把，含 4 把不朽</dd></div>
+          <div class="spec"><dt>载具</dt><dd class="hi">2 辆浮空车</dd></div>
+          <div class="spec"><dt>操作</dt><dd>键鼠第一人称</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">雨夜反光</span>
+          <span class="chip on">螳螂刀</span>
+          <span class="chip on">光学迷彩</span>
+          <span class="chip">克伦齐科夫</span>
+          <span class="chip">军械黑市</span>
+          <span class="chip">悬浮车</span>
+          <span class="chip">搜刮箱</span>
+          <span class="chip">混混</span>
+        </div>
+
+        <div class="dl">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="games/chinatown-2077/" target="_blank" rel="noopener">
+              在线打开小唐人街
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>单文件</b> · 不用装 · 不用注册<br>
+              电脑浏览器 + 键鼠最顺，手机能开但没键盘
+            </div>
+          </div>
+          <p class="dl-note">
+            进不去就多点一次，<b>第一次加载要等它把 3D 场景建起来</b>。鼠标动视角，WASD 走路，E / Tab 开义体面板，F 上下车。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 05：SWAT STRIKE（浏览器 3D） -->
+    <div class="show-card reveal">
+      <div class="show-visual">
+        <span class="show-ver">05 · v3.3 / 浏览器 3D</span>
+        <img class="logo-badge" src="assets/m_LKPub837Ho54krxFyrQcUxTOnof.png" alt="RON 手写标">
+        <svg viewBox="0 0 320 300" aria-label="突入作战场景示意">
+          <defs>
+            <linearGradient id="swBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0d1218"/><stop offset="1" stop-color="#070a0d"/>
+            </linearGradient>
+            <linearGradient id="swDoor" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#f0a742"/>
+            </linearGradient>
+            <radialGradient id="swRay" cx=".5" cy="0" r="1">
+              <stop offset="0" stop-color="#ffce85" stop-opacity=".5"/><stop offset="1" stop-color="#ffce85" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="swGun" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b3540"/><stop offset="1" stop-color="#151c23"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="300" rx="16" fill="url(#swBg)"/>
+
+          <!-- 墙面网格（室内） -->
+          <g stroke="#3c4b58" stroke-width=".6" opacity=".2">
+            <path d="M0 40h320M0 80h320M0 120h320M0 160h320M40 0v300M120 0v300M200 0v300M280 0v300"/>
+          </g>
+          <!-- 顶部天花板阴影 -->
+          <path d="M0 0h320v34L0 54Z" fill="#05080a" opacity=".8"/>
+
+          <!-- 右侧门 -->
+          <g>
+            <rect x="196" y="70" width="84" height="196" rx="3" fill="#0a0e12" stroke="#3f4d59" stroke-width="1.6"/>
+            <rect x="204" y="78" width="68" height="188" rx="2" fill="url(#swDoor)" opacity=".92"/>
+            <rect x="204" y="78" width="68" height="188" rx="2" fill="#0a0e12" opacity=".15"/>
+            <!-- 门内走廊透视 -->
+            <path d="M214 96 264 96 250 248 228 248Z" fill="#fff0d0" opacity=".55"/>
+            <path d="M228 248 250 248 320 300 176 300Z" fill="url(#swRay)"/>
+            <!-- 门缝光 -->
+            <rect x="196" y="70" width="4" height="196" fill="#ffce85" opacity=".5"/>
+          </g>
+
+          <!-- 墙上弹孔 -->
+          <g fill="#0a0e12" stroke="#4b5a67" stroke-width=".5" opacity=".85">
+            <circle cx="62" cy="104" r="3"/><circle cx="98" cy="92" r="2.4"/><circle cx="150" cy="112" r="2.8"/>
+            <circle cx="122" cy="150" r="2.2"/><circle cx="76" cy="168" r="2.6"/>
+          </g>
+          <!-- 警报灯 -->
+          <g><circle cx="30" cy="40" r="5" fill="#ff4d6d" opacity=".85"/><circle cx="30" cy="40" r="13" fill="#ff4d6d" opacity=".18"/></g>
+
+          <!-- 准星 -->
+          <g stroke="#e9f5ff" stroke-width="1.6" opacity=".8" stroke-linecap="round">
+            <path d="M154 186v10M154 216v10M132 206h10M176 206h10"/>
+          </g>
+          <circle cx="164" cy="206" r="1.6" fill="#b4ff39"/>
+
+          <!-- 右下枪身剪影 -->
+          <g>
+            <path d="M320 300 320 236 286 222 262 240 250 262 232 268 226 282 258 300Z" fill="url(#swGun)" stroke="#3a4653" stroke-width="1"/>
+            <path d="M268 236 288 246 282 256 262 246Z" fill="#0d1318"/>
+            <rect x="240" y="272" width="30" height="8" rx="3" fill="#1a222a" stroke="#3a4653" stroke-width=".8"/>
+          </g>
+
+          <!-- HUD -->
+          <text x="18" y="24" font-family="Space Grotesk,monospace" font-size="8.5" fill="#6d8699" letter-spacing="2">行动代号 · 寒雨</text>
+          <text x="18" y="282" font-family="Space Grotesk,monospace" font-size="9" fill="#7c8f9e">人质 0 / 1</text>
+          <g>
+            <text x="300" y="24" font-family="Space Grotesk,monospace" font-size="13" fill="#f3f8ff" text-anchor="end" font-weight="700">28</text>
+            <text x="300" y="36" font-family="Space Grotesk,monospace" font-size="8" fill="#6d8699" text-anchor="end">/ 120</text>
+          </g>
+          <g>
+            <rect x="18" y="42" width="44" height="5" rx="2.5" fill="#25313c"/>
+            <rect x="18" y="42" width="33" height="5" rx="2.5" fill="#39d5ff" opacity=".8"/>
+            <rect x="66" y="42" width="22" height="5" rx="2.5" fill="#25313c"/>
+            <rect x="66" y="42" width="16" height="5" rx="2.5" fill="#b4ff39" opacity=".75"/>
+            <rect x="92" y="42" width="22" height="5" rx="2.5" fill="#25313c"/>
+            <rect x="92" y="42" width="11" height="5" rx="2.5" fill="#ff9a3c" opacity=".75"/>
+          </g>
+          <text x="18" y="62" font-family="Space Grotesk,monospace" font-size="7" fill="#4f6272" letter-spacing="1.2">防弹衣 · 闪光 · 医疗</text>
+        </svg>
+      </div>
+      <div class="show-body">
+        <h3>一个《严阵以待》味的突入游戏<i>SWAT STRIKE · BROWSER 3D · V3.3</i></h3>
+        <p>行动代号“寒雨”，从红岩公寓那扇门开始，五章一路打到天台。开局先自己配装：主武器、副武器、防弹衣、闪光弹、医疗包。人质被误射要记在结算上，重甲敌人得点准一点。<b>手机给两个虚拟摇杆，电脑能切成键鼠</b>，打完结账会给你一页统计。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">单文件网页</dd></div>
+          <div class="spec"><dt>引擎</dt><dd>Three.js r128</dd></div>
+          <div class="spec"><dt>战役</dt><dd class="hi">5 章</dd></div>
+          <div class="spec"><dt>武器</dt><dd>5 把（M9 → AWM）</dd></div>
+          <div class="spec"><dt>操作</dt><dd class="hi">双摇杆 + 键鼠</dd></div>
+          <div class="spec"><dt>版本</dt><dd class="hi">v3.3</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">五章战役</span>
+          <span class="chip on">自由配装</span>
+          <span class="chip on">人质误伤</span>
+          <span class="chip">重甲敌人</span>
+          <span class="chip">AWM</span>
+          <span class="chip">合成音效</span>
+          <span class="chip">结算统计</span>
+          <span class="chip">双模式操作</span>
+        </div>
+
+        <div class="dl">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="games/swat-strike/" target="_blank" rel="noopener">
+              在线打开 SWAT STRIKE
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>单文件</b> · 不用装 · 手机电脑都能开<br>
+              触屏就两个摇杆，电脑可以切键鼠
+            </div>
+          </div>
+          <p class="dl-note">
+            点 START 之前先进配装页挑枪，<b>选好再进，进去就改不了了</b>。手机横屏、音量开一点，枪声和脚步都是现场合成的。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 06：NEON RUSH（身法射击） -->
+    <div class="show-card flip reveal">
+      <div class="show-visual">
+        <span class="show-ver">06 · NEON RUSH / 浏览器 3D</span>
+        <img class="logo-badge sq" src="assets/m_GPmlbhkvQoNot5xqDzecAkG3nyf.png" alt="neonRush 标识">
+        <svg viewBox="0 0 320 300" aria-label="霓虹射击场场景示意">
+          <defs>
+            <linearGradient id="nrBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1c0a30"/><stop offset=".62" stop-color="#100620"/><stop offset="1" stop-color="#07040d"/>
+            </linearGradient>
+            <linearGradient id="nrFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2a0f42"/><stop offset="1" stop-color="#0b0514"/>
+            </linearGradient>
+            <linearGradient id="nrGun" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2f3a48"/><stop offset="1" stop-color="#141a21"/>
+            </linearGradient>
+            <radialGradient id="nrPink" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ff3ea5" stop-opacity=".55"/><stop offset="1" stop-color="#ff3ea5" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="nrCyan" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#39d5ff" stop-opacity=".5"/><stop offset="1" stop-color="#39d5ff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="300" rx="16" fill="url(#nrBg)"/>
+
+          <!-- 地平线辉光 -->
+          <ellipse cx="160" cy="150" rx="150" ry="34" fill="url(#nrPink)" opacity=".55"/>
+          <ellipse cx="160" cy="150" rx="66" ry="14" fill="#ffd7ec" opacity=".22"/>
+
+          <!-- 远景楼群剪影 -->
+          <g fill="#150a22">
+            <rect x="0" y="86" width="34" height="64"/><rect x="36" y="104" width="22" height="46"/>
+            <rect x="256" y="94" width="28" height="56"/><rect x="288" y="110" width="32" height="40"/>
+            <rect x="64" y="118" width="16" height="32"/><rect x="238" y="122" width="14" height="28"/>
+          </g>
+          <g fill="#39d5ff" opacity=".3">
+            <rect x="10" y="100" width="5" height="6"/><rect x="20" y="112" width="5" height="6"/>
+            <rect x="264" y="106" width="5" height="6"/><rect x="298" y="122" width="5" height="6"/>
+          </g>
+
+          <!-- 透视地面 -->
+          <path d="M0 300 160 150 320 300Z" fill="url(#nrFloor)"/>
+          <g stroke="#ff3ea5" stroke-width=".8" opacity=".34">
+            <path d="M160 150 0 300M160 150 48 300M160 150 96 300M160 150 144 300M160 150 176 300M160 150 224 300M160 150 272 300M160 150 320 300"/>
+          </g>
+          <g stroke="#7a5cff" stroke-width=".7" opacity=".3">
+            <path d="M60 176h200M34 200h252M0 232h320M0 272h320"/>
+          </g>
+
+          <!-- 发光跳台 -->
+          <g>
+            <ellipse cx="98" cy="212" rx="40" ry="10" fill="url(#nrCyan)"/>
+            <path d="M64 200 132 216 132 224 64 208Z" fill="#39d5ff" opacity=".9"/>
+            <path d="M64 208 132 224 132 229 64 213Z" fill="#0e2b36"/>
+            <rect x="92" y="207" width="12" height="2.5" rx="1.2" fill="#d6f7ff" opacity=".8"/>
+          </g>
+          <g>
+            <ellipse cx="238" cy="190" rx="34" ry="8" fill="url(#nrPink)"/>
+            <path d="M208 180 268 192 268 198 208 186Z" fill="#ff3ea5" opacity=".85"/>
+            <path d="M208 186 268 198 268 202 208 190Z" fill="#33102a"/>
+          </g>
+
+          <!-- 敌人轮廓（发光边） -->
+          <g stroke="#ff2d95" stroke-width="1.7" fill="none" stroke-linejoin="round" opacity=".95">
+            <circle cx="126" cy="164" r="6.5"/>
+            <path d="M120 172h12l3 20h-7l-2 14h-2l-2-14h-2l-2 14h-2l-2-14h-3l-3-20z"/>
+            <path d="M120 176l-8 12M132 176l9 10"/>
+          </g>
+          <ellipse cx="126" cy="206" rx="16" ry="8" fill="#ff2d95" opacity=".14"/>
+          <!-- 远处两个敌人 -->
+          <g stroke="#39d5ff" stroke-width="1.2" fill="none" opacity=".55">
+            <circle cx="196" cy="158" r="3"/><path d="M193 162h6l2 10h-10z"/>
+            <circle cx="78" cy="156" r="2.4"/><path d="M76 159h4l1.6 8h-7.2z"/>
+          </g>
+
+          <!-- 弹道与命中粒子 -->
+          <path d="M232 242 172 182" stroke="#fff" stroke-width="1.4" opacity=".45" stroke-dasharray="7 6"/>
+          <g fill="#ffd7ec" opacity=".9">
+            <circle cx="150" cy="168" r="1.8"/><circle cx="142" cy="176" r="1.2"/><circle cx="158" cy="176" r="1"/>
+          </g>
+
+          <!-- 右下枪身 + 手 -->
+          <g>
+            <path d="M320 300 320 226 292 212 268 232 250 240 240 258 214 268 208 288 246 300Z" fill="url(#nrGun)" stroke="#42505f" stroke-width="1"/>
+            <path d="M276 224 294 234 288 244 268 234Z" fill="#080c11"/>
+            <path d="M242 268 262 258 268 268 250 278Z" fill="#c99a72" opacity=".85"/>
+            <path d="M252 262 268 254 272 262 258 270Z" fill="#b8895f" opacity=".7"/>
+            <path d="M292 212 320 226 320 232 292 219Z" fill="#b4ff39" opacity=".35"/>
+          </g>
+
+          <!-- 准星 -->
+          <g stroke="#e9f5ff" stroke-width="1.5" opacity=".85" stroke-linecap="round">
+            <path d="M164 178v8M164 200v8M148 192h8M176 192h8"/>
+          </g>
+          <circle cx="164" cy="192" r="1.6" fill="#b4ff39"/>
+
+          <!-- HUD -->
+          <text x="18" y="24" font-family="Space Grotesk,monospace" font-size="9" fill="#a58fc0" letter-spacing="2">NEON RUSH</text>
+          <text x="18" y="38" font-family="Space Grotesk,monospace" font-size="7.5" fill="#7a6591" letter-spacing="1.2">第 03 波 / 10</text>
+          <g>
+            <text x="300" y="26" font-family="Space Grotesk,monospace" font-size="14" fill="#f3f8ff" text-anchor="end" font-weight="700">24</text>
+            <text x="300" y="38" font-family="Space Grotesk,monospace" font-size="8" fill="#8b7aa0" text-anchor="end">/ 90</text>
+          </g>
+          <g>
+            <rect x="18" y="270" width="76" height="6" rx="3" fill="#2a1a3a"/>
+            <rect x="18" y="270" width="61" height="6" rx="3" fill="#b4ff39" opacity=".85"/>
+            <rect x="18" y="282" width="46" height="5" rx="2.5" fill="#2a1a3a"/>
+            <rect x="18" y="282" width="33" height="5" rx="2.5" fill="#39d5ff" opacity=".8"/>
+          </g>
+          <text x="302" y="288" font-family="Space Grotesk,monospace" font-size="7.5" fill="#6d5b82" text-anchor="end" letter-spacing="1">空格 ×2 · 蹬墙 · 冲刺</text>
+        </svg>
+      </div>
+      <div class="show-body">
+        <h3>一个专门练身法的霓虹射击场<i>NEON RUSH · BROWSER 3D · 11 GUNS / 4 BLADES</i></h3>
+        <p>这里不考你枪法，考你怎么飞：二段跳、蹬墙跑、蹬墙跳、滑铲加速、空中冲刺，一个都不少，地图上一块块会发光的跳台就是给你接力用的。军械库现在是<b>十一把枪加四把刀</b> —— 手枪、冲锋枪、霰弹、步枪、带开镜的狙、榴弹炮、左轮、精确步枪、轻机枪、脉冲枪，还有那把会转一圈的 K-1 刀。<b>按 1–7 或滚轮换枪，X 检视</b>，波次刷怪、击杀补弹。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">单文件网页</dd></div>
+          <div class="spec"><dt>渲染</dt><dd>Three.js + WebGL</dd></div>
+          <div class="spec"><dt>军械</dt><dd class="hi">11 枪 + 4 刀</dd></div>
+          <div class="spec"><dt>身法</dt><dd class="hi">二段跳 / 蹬墙 / 滑铲 / 空冲</dd></div>
+          <div class="spec"><dt>操作</dt><dd class="hi">键鼠 + 触屏双模式</dd></div>
+          <div class="spec"><dt>玩法</dt><dd>波次刷怪，越打越挤</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">二段跳</span>
+          <span class="chip on">蹬墙跑</span>
+          <span class="chip on">空气冲刺</span>
+          <span class="chip">滑铲加速</span>
+          <span class="chip">开镜狙击</span>
+          <span class="chip">榴弹炮</span>
+          <span class="chip">转刀 / 检视</span>
+          <span class="chip">发光跳台</span>
+        </div>
+
+        <div class="dl">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="games/neon-rush/" target="_blank" rel="noopener">
+              在线开打 NEON RUSH
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <a class="btn btn-ghost dl-btn" href="files/neon-rush-demo.exe" target="_blank" rel="noopener">
+              下载电脑版 exe
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>1.7 MB</b> · Windows exe<br>
+              <b>没有 apk</b> · 手机直接玩网页版
+            </div>
+          </div>
+          <p class="dl-note">
+            电脑上点一下画面锁鼠标，<b>Esc 退出锁定</b>；手机建议横屏、双手拇指各占一边。<b>exe 只有 1.7 MB</b>，双击就开，不用安装、不用额外运行库 —— 手机和 Mac 就别下它了，直接开上面的网页版。
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 续作：NEON RUSH 2（Godot 4 DEMO 预告，不占九件编号） -->
+    <div class="show-card nr2-card reveal">
+      <div class="show-visual">
+        <span class="show-ver">DEMO · NEON RUSH 2 / V0.2</span>
+        <img class="nr2-shot" src="assets/nr2-menu.png" alt="霓虹冲刺 2 V0.2 主菜单实机图" />
+        <span class="nr2-tag live">DEMO V0.2 · 已上线</span>
+      </div>
+      <div class="show-body">
+        <h3>霓虹冲刺 2，换了个引擎从头重做<i>NEON RUSH 2 · V0.2 · GODOT 4 · WINDOWS EXE</i></h3>
+        <p>不是资料片，是<b>另起一个工程</b>：整套身法按 Godot 4 重写，墙跑接空冲的衔接不再卡帧。V0.2 里装的是<b>五章剧情、四张地图、六把枪、六件配件</b>，外加一个后蜂。主菜单就四件事：<b>战役 · 蜂群协议</b>、竞技场（无尽）、武器装配、操作说明 —— 进去鼠标会被锁定，Esc 暂停 / 退出。现在<b>已经能下了</b>，约 103 MB，双击就开；手机端还在排队，别拿手机去点这个 exe。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>版本</dt><dd class="hi">V0.2 · 可下载</dd></div>
+          <div class="spec"><dt>内容</dt><dd>五章剧情 · 四张地图</dd></div>
+          <div class="spec"><dt>装备</dt><dd>六把枪 · 六件配件</dd></div>
+          <div class="spec"><dt>引擎</dt><dd class="hi">Godot 4</dd></div>
+          <div class="spec"><dt>体积</dt><dd class="hi">约 103 MB</dd></div>
+          <div class="spec"><dt>平台</dt><dd>PC 先行，手机端延后</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">V0.2 已上线</span>
+          <span class="chip on">五章剧情</span>
+          <span class="chip on">四张地图</span>
+          <span class="chip on">六把枪</span>
+          <span class="chip">六件配件</span>
+          <span class="chip">竞技场（无尽）</span>
+          <span class="chip">Godot 4</span>
+        </div>
+        <div class="dl">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" id="nr2DemoBtn" href="https://aka.doubaocdn.com/s/3brDBOlguy" target="_blank" rel="noopener" download>
+              下载 DEMO V0.2 · exe
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>约 103 MB</b> · Windows exe<br>
+              <b>手机端</b>还在排队，先别下
+            </div>
+          </div>
+          <p class="dl-note">
+            这张卡不占前面九件的编号，是续作的<b>试玩版入口</b>：点上面按钮直接下 V0.2，解压都不用，双击跑。第一次开可能被 Windows 拦一下（没签名），选“更多信息 → 仍要运行”就行。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 07：Portal 1.5（2D 传送门，16 关） -->
+    <div class="show-card portal-card flip reveal">
+      <div class="show-visual">
+        <span class="show-ver">07 · 16 关 / 2D</span>
+        <span class="live-badge">PLAYABLE</span>
+        <svg class="wip-bg" viewBox="0 0 320 300" aria-label="2D 传送门场景示意">
+          <defs>
+            <linearGradient id="ptBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#101822"/><stop offset="1" stop-color="#070a0e"/>
+            </linearGradient>
+            <radialGradient id="ptBlue" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#bfe9ff" stop-opacity=".95"/><stop offset=".45" stop-color="#39a8ff" stop-opacity=".85"/><stop offset="1" stop-color="#0b4fa0" stop-opacity=".25"/>
+            </radialGradient>
+            <radialGradient id="ptOrange" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffe4bf" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9a3c" stop-opacity=".85"/><stop offset="1" stop-color="#a04b0b" stop-opacity=".25"/>
+            </radialGradient>
+            <radialGradient id="ptGlowB" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#4fb8ff" stop-opacity=".45"/><stop offset="1" stop-color="#4fb8ff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="ptGlowO" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ff9a3c" stop-opacity=".45"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="300" rx="16" fill="url(#ptBg)"/>
+
+          <!-- 远景墙面格纹（2D 侧视） -->
+          <g stroke="#31424f" stroke-width=".7" opacity=".35">
+            <path d="M0 60h320M0 120h320M0 180h320M0 240h320M0 30h320"/>
+            <path d="M40 0v300M120 0v300M200 0v300M280 0v300"/>
+          </g>
+
+          <!-- 地面与平台（2D 横版） -->
+          <rect x="0" y="252" width="320" height="48" fill="#0c1218"/>
+          <rect x="0" y="252" width="320" height="3" fill="#4a5f6e"/>
+          <g fill="#131b23" stroke="#3f5462" stroke-width="1">
+            <rect x="24" y="196" width="74" height="12" rx="2"/>
+            <rect x="212" y="168" width="86" height="12" rx="2"/>
+            <rect x="128" y="126" width="64" height="12" rx="2"/>
+          </g>
+          <g stroke="#5d7d92" stroke-width="1" opacity=".4">
+            <path d="M24 208v44M98 208v44M212 180v72M298 180v72M128 138v38M192 138v38"/>
+          </g>
+
+          <!-- 蓝色传送门 -->
+          <g>
+            <ellipse cx="88" cy="180" rx="46" ry="58" fill="url(#ptGlowB)"/>
+            <ellipse cx="88" cy="180" rx="31" ry="43" fill="url(#ptBlue)"/>
+            <ellipse cx="88" cy="180" rx="31" ry="43" fill="none" stroke="#9fe0ff" stroke-width="2.4" opacity=".9"/>
+            <ellipse cx="88" cy="180" rx="22" ry="32" fill="none" stroke="#e8f8ff" stroke-width="1" opacity=".45"/>
+            <path d="M70 168q16-14 32 0" stroke="#eaf9ff" stroke-width="1.4" fill="none" opacity=".5"/>
+          </g>
+          <!-- 橙色传送门 -->
+          <g>
+            <ellipse cx="246" cy="120" rx="44" ry="56" fill="url(#ptGlowO)"/>
+            <ellipse cx="246" cy="120" rx="30" ry="41" fill="url(#ptOrange)"/>
+            <ellipse cx="246" cy="120" rx="30" ry="41" fill="none" stroke="#ffd6a3" stroke-width="2.4" opacity=".9"/>
+            <ellipse cx="246" cy="120" rx="21" ry="30" fill="none" stroke="#fff3e2" stroke-width="1" opacity=".4"/>
+          </g>
+
+          <!-- 方块（正被送过去） -->
+          <g>
+            <rect x="150" y="196" width="26" height="26" rx="2" fill="#c9a24a" stroke="#f0d089" stroke-width="1.4"/>
+            <rect x="150" y="196" width="26" height="26" rx="2" fill="none" stroke="#8a6c2a" stroke-width="1"/>
+            <path d="M150 209h26M163 196v26" stroke="#8a6c2a" stroke-width="1" opacity=".8"/>
+            <ellipse cx="163" cy="226" rx="14" ry="3.5" fill="#000" opacity=".4"/>
+          </g>
+          <!-- 弹道虚线（方块飞向橙门） -->
+          <path d="M176 202q40-34 54-58" stroke="#ffcf85" stroke-width="1.4" fill="none" stroke-dasharray="5 5" opacity=".55"/>
+
+          <!-- 玩家剪影（2D 侧视） -->
+          <g>
+            <rect x="42" y="218" width="13" height="30" rx="5" fill="#dfe8f0"/>
+            <circle cx="48.5" cy="212" r="7" fill="#eef4f9"/>
+            <rect x="45" y="211" width="8" height="3" rx="1.5" fill="#0b0f13" opacity=".75"/>
+            <rect x="42" y="246" width="5" height="8" rx="2.4" fill="#b9c6d2"/>
+            <rect x="50" y="246" width="5" height="8" rx="2.4" fill="#b9c6d2"/>
+          </g>
+
+          <!-- 光圈粒子 -->
+          <g fill="#9fe0ff" opacity=".55">
+            <circle cx="120" cy="150" r="1.6"/><circle cx="134" cy="196" r="1.2"/><circle cx="64" cy="132" r="1.3"/>
+          </g>
+          <g fill="#ffcf85" opacity=".55">
+            <circle cx="214" cy="164" r="1.6"/><circle cx="272" cy="196" r="1.2"/><circle cx="230" cy="72" r="1.2"/>
+          </g>
+
+          <text x="20" y="30" font-family="Space Grotesk,monospace" font-size="9" fill="#5f7b8c" letter-spacing="2">PORTAL 1.5</text>
+          <g>
+            <rect x="228" y="24" width="72" height="18" rx="6" fill="#0b1218" stroke="#25404f"/>
+            <text x="264" y="36.5" font-family="Space Grotesk,monospace" font-size="8" fill="#8ce9ff" text-anchor="middle" letter-spacing="1">BREWING</text>
+          </g>
+        </svg>
+        <img class="wip-icon" src="assets/m_N8XJbiMtmoWJrSxU0hIcrvLjnZb.png" alt="Portal 1.5 图标" />
+      </div>
+      <div class="show-body">
+        <h3>2D 版传送门，16 关都能玩了<i>PORTAL 1.5 · CANVAS 2D · 16 LEVELS</i></h3>
+        <p>横版 2D 的传送门：左键打蓝门、右键打橙门，扔个方块进去自己也能钻。<b>穿门时速度会按两扇门的夹角整体转过去</b> —— 所以从地上落进门，能顺着对面的墙高速横甩出去，关卡就是照这个设计的。16 关从“觉醒”教到“终章”，中间有信仰板弹射、炮塔、酸池、按钮和电梯门。键鼠和手机都能玩，进度存在浏览器里。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">单文件网页</dd></div>
+          <div class="spec"><dt>渲染</dt><dd>Canvas 2D</dd></div>
+          <div class="spec"><dt>关卡</dt><dd class="hi">16 关</dd></div>
+          <div class="spec"><dt>核心机制</dt><dd class="hi">穿门转速度</dd></div>
+          <div class="spec"><dt>操作</dt><dd class="hi">键鼠 + 触屏</dd></div>
+          <div class="spec"><dt>存档</dt><dd>浏览器本地保存</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">信仰板弹射</span>
+          <span class="chip on">动量甩飞</span>
+          <span class="chip on">方块抱取</span>
+          <span class="chip">炮塔</span>
+          <span class="chip">酸池</span>
+          <span class="chip">电梯门</span>
+          <span class="chip">按按钮</span>
+          <span class="chip">16 关</span>
+        </div>
+
+        <div class="dl">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="games/hl2d/" target="_blank" rel="noopener">
+              在线开玩 Portal 1.5
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>48 KB</b> · 单文件 · 16 关<br>
+              键鼠直接玩，手机有虚拟键
+            </div>
+          </div>
+          <p class="dl-note">
+            左键蓝门、右键橙门，<b>E 抱方块、R 重开、Esc 选关</b>。手机建议横屏。别怕摔进酸池，死了就重来 —— 攻略只有一句：<b>先想好从哪儿甩出去</b>。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 08：半条命 2D（六章剧情版） -->
+    <div class="show-card hl-card reveal">
+      <div class="show-visual">
+        <span class="show-ver">08 · 六章 / 剧情</span>
+        <span class="live-badge">PLAYABLE</span>
+        <img class="pin" src="assets/m_WFXBbtOzfoDwZJx8ts0cWAf5nBb.png" alt="半条命梗图贴纸">
+        <svg class="wip-bg" viewBox="0 0 320 300" aria-label="运河与手电光场景示意">
+          <defs>
+            <linearGradient id="hlBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#12100c"/><stop offset="1" stop-color="#07090b"/>
+            </linearGradient>
+            <linearGradient id="hlWater" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a2a12" stop-opacity=".85"/><stop offset="1" stop-color="#0a0e10"/>
+            </linearGradient>
+            <linearGradient id="hlBeam" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffb347" stop-opacity=".32"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="300" rx="16" fill="url(#hlBg)"/>
+          <path d="M0 168h320v22H0z" fill="#141a18"/>
+          <g fill="#1b2320">
+            <rect x="18" y="130" width="16" height="40"/><rect x="42" y="148" width="10" height="22"/>
+            <rect x="250" y="138" width="14" height="32"/><rect x="274" y="152" width="9" height="18"/>
+          </g>
+          <rect x="0" y="190" width="320" height="110" fill="url(#hlWater)"/>
+          <g stroke="#ffb347" stroke-width="1" opacity=".16">
+            <path d="M0 208h320M0 226h320M0 246h320M0 266h320"/>
+          </g>
+          <rect x="0" y="176" width="320" height="12" fill="#20261f"/>
+          <g stroke="#39433a" stroke-width="2">
+            <path d="M30 188v24M74 188v24M118 188v24M162 188v24M206 188v24M250 188v24"/>
+          </g>
+          <polygon points="120,148 202,148 302,252 58,252" fill="url(#hlBeam)" opacity=".5"/>
+          <g>
+            <rect x="146" y="140" width="13" height="30" rx="5" fill="#dfe8f0"/>
+            <circle cx="152.5" cy="134" r="7" fill="#eef4f9"/>
+            <rect x="149" y="133" width="8" height="3" rx="1.5" fill="#0b0f13" opacity=".7"/>
+            <rect x="146" y="168" width="5" height="8" rx="2.4" fill="#b9c6d2"/>
+            <rect x="154" y="168" width="5" height="8" rx="2.4" fill="#b9c6d2"/>
+            <rect x="159" y="142" width="28" height="3" rx="1.5" fill="#8d8574"/>
+          </g>
+          <text x="20" y="30" font-family="Space Grotesk,monospace" font-size="9" fill="#8a7a5e" letter-spacing="2">HALF-LIFE 2D</text>
+          <g>
+            <rect x="224" y="24" width="78" height="18" rx="6" fill="#0b1218" stroke="#3d3627"/>
+            <text x="263" y="36.5" font-family="Space Grotesk,monospace" font-size="8" fill="#ffb347" text-anchor="middle" letter-spacing="1">6 CHAPTERS</text>
+          </g>
+        </svg>
+        <img class="hl-icon" src="assets/m_ZfXAbK1G8oiekQxgUBkcZ21lnMd.png" alt="半条命 2D 图标" />
+      </div>
+      <div class="show-body">
+        <h3>半条命，做成 2D 横版了<i>HALF-LIFE 2D · 6 CHAPTERS · STORY</i></h3>
+        <p>从十七号城市的车站一路打到黑山基地东区，六章全是横版关卡：跑、跳、爬梯子，撬棍近战、手枪和 SMG 点射，僵尸、猎头蟹、快速僵尸和联合军轮流上。剧情靠<b>打字机字幕一条条推</b> —— 克莱纳、伊莱、爱丽克斯的无线电都在里面，台词是自己写的那版。第六章叫「我们不进莱温霍姆…」，名字这么写，进去了还是得打。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">单文件网页</dd></div>
+          <div class="spec"><dt>渲染</dt><dd>Canvas 2D</dd></div>
+          <div class="spec"><dt>结构</dt><dd class="hi">六章剧情</dd></div>
+          <div class="spec"><dt>武器</dt><dd class="hi">撬棍 · 手枪 · SMG</dd></div>
+          <div class="spec"><dt>字幕</dt><dd class="hi">打字机逐条</dd></div>
+          <div class="spec"><dt>全屏</dt><dd class="hi">KeyF</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">撬棍近战</span>
+          <span class="chip on">手枪 / SMG</span>
+          <span class="chip on">打字机字幕</span>
+          <span class="chip on">六章剧情</span>
+          <span class="chip">猎头蟹</span>
+          <span class="chip">快速僵尸</span>
+          <span class="chip">联合军</span>
+          <span class="chip">血包 / 护甲 / 弹药</span>
+        </div>
+
+        <div class="dl">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="games/portal15/" target="_blank" rel="noopener">
+              在线开玩 半条命 2D
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>100 KB</b> · 单文件 · 6 章<br>
+              键鼠直接玩，手机有虚拟键
+            </div>
+          </div>
+          <p class="dl-note">
+            字幕走完按<b>任意键或点一下</b>继续；<b>KeyF 全屏</b>，全屏之后手感最稳。剧情关会把移动锁住让你先听完 —— 不是你卡住了，是它在说话。
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 作品 09：霓虹深潜 NEON DIVE（肉鸽 FPS） -->
+    <div class="show-card dive-card flip reveal">
+      <div class="show-visual">
+        <span class="show-ver">09 · 肉鸽 / FPS</span>
+        <span class="live-badge">PLAYABLE</span>
+        <svg viewBox="0 0 320 300" aria-label="霓虹深潜主视觉">
+          <defs>
+            <linearGradient id="dvBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0d0d10"/><stop offset="1" stop-color="#07070a"/>
+            </linearGradient>
+            <radialGradient id="dvSonar" cx=".5" cy=".62" r=".5">
+              <stop offset="0" stop-color="#fcee0a" stop-opacity=".3"/>
+              <stop offset=".55" stop-color="#fcee0a" stop-opacity=".07"/>
+              <stop offset="1" stop-color="#fcee0a" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="300" rx="16" fill="url(#dvBg)"/>
+          <g stroke="#fcee0a" stroke-width=".6" opacity=".1">
+            <path d="M0 60h320M0 120h320M0 180h320M0 240h320M40 0v300M100 0v300M160 0v300M220 0v300M280 0v300"/>
+          </g>
+          <path d="M0 0h96L0 96z" fill="#ff003c" opacity=".22"/>
+          <path d="M320 300h-88l88-88z" fill="#00e5ff" opacity=".18"/>
+          <circle cx="160" cy="186" r="86" fill="url(#dvSonar)"/>
+          <g fill="none" stroke="#fcee0a" opacity=".5">
+            <circle cx="160" cy="186" r="30" stroke-width="1.4"/>
+            <circle cx="160" cy="186" r="54" stroke-width="1" opacity=".55"/>
+            <circle cx="160" cy="186" r="78" stroke-width=".8" opacity=".32"/>
+          </g>
+          <g stroke="#fcee0a" stroke-width="1.6">
+            <path d="M160 168v-10M160 204v10M142 186h-10M178 186h10"/>
+          </g>
+          <circle cx="160" cy="186" r="2.6" fill="#fcee0a"/>
+          <g>
+            <rect x="150" y="214" width="12" height="26" rx="4.5" fill="#e8ece6"/>
+            <circle cx="156" cy="208" r="6.4" fill="#f2f5ee"/>
+            <rect x="153" y="207" width="7" height="2.8" rx="1.4" fill="#0b0d0f" opacity=".8"/>
+            <rect x="150" y="238" width="4.6" height="8" rx="2.2" fill="#b9c1b6"/>
+            <rect x="158" y="238" width="4.6" height="8" rx="2.2" fill="#b9c1b6"/>
+            <rect x="162" y="219" width="24" height="3" rx="1.5" fill="#ff003c"/>
+          </g>
+          <path d="M186 220q22-26 44-52" stroke="#fcee0a" stroke-width="1.3" fill="none" stroke-dasharray="4 5" opacity=".6"/>
+          <g>
+            <rect x="18" y="20" width="104" height="24" rx="5" fill="none" stroke="#fcee0a" stroke-width="1.2" opacity=".55"/>
+            <text x="70" y="36" font-family="Space Grotesk,monospace" font-size="11" font-weight="700" fill="#fcee0a" text-anchor="middle" letter-spacing="2">NEON DIVE</text>
+          </g>
+          <g>
+            <rect x="212" y="22" width="90" height="18" rx="4" fill="#0b0b0e" stroke="#ff003c" stroke-width="1"/>
+            <text x="257" y="34.5" font-family="Space Grotesk,monospace" font-size="8" fill="#ff5f7e" text-anchor="middle" letter-spacing="1.4">ROGUELIKE</text>
+          </g>
+          <g opacity=".8">
+            <rect x="20" y="252" width="6" height="30" rx="2" fill="#fcee0a" opacity=".85"/>
+            <rect x="30" y="262" width="6" height="20" rx="2" fill="#fcee0a" opacity=".55"/>
+            <rect x="40" y="256" width="6" height="26" rx="2" fill="#fcee0a" opacity=".7"/>
+          </g>
+        </svg>
+      </div>
+      <div class="show-body">
+        <h3>霓虹深潜，一局比一局更深<i>NEON DIVE · ROGUELIKE FPS</i></h3>
+        <p>这是个肉鸽：一波一波往上顶，顶过去就抽一张词条卡 —— 稀有和传说混在同一个池里，强化弹头、穿甲弹、暴击核心、护盾发生器、冲刺回路都在里面，抽到什么就按什么打。武器是枪加刀混着来，从手枪到狙击都有。挨枪的时候屏幕边上会弹<b>黄色箭头</b>，标出谁在哪个方向开的火；倒下之后还会告诉你被谁从哪边补掉。整个界面是《赛博朋克 2077》那套黄加洋红，扫描线一直没停。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>形态</dt><dd class="hi">单文件网页</dd></div>
+          <div class="spec"><dt>玩法</dt><dd class="hi">肉鸽波次</dd></div>
+          <div class="spec"><dt>词条</dt><dd class="hi">稀有 · 传说</dd></div>
+          <div class="spec"><dt>武器</dt><dd class="hi">枪 + 刀</dd></div>
+          <div class="spec"><dt>身法</dt><dd class="hi">蹬墙 · 滑铲 · 冲刺</dd></div>
+          <div class="spec"><dt>反馈</dt><dd class="hi">受击方位箭头</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">词条抽卡</span>
+          <span class="chip on">波次推进</span>
+          <span class="chip on">受击方位</span>
+          <span class="chip on">击杀方位</span>
+          <span class="chip">暴击核心</span>
+          <span class="chip">穿甲弹</span>
+          <span class="chip">护盾发生器</span>
+          <span class="chip">医疗协议</span>
+        </div>
+
+        <div class="dl">
+          <div class="dl-row">
+            <a class="btn btn-primary dl-btn" href="games/neon-dive/" target="_blank" rel="noopener">
+              在线开玩 NEON DIVE
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            </a>
+            <div class="dl-meta">
+              <b>918 KB</b> · 单文件 · 键鼠 / 触屏<br>
+              桌面直接开，手机横屏玩
+            </div>
+          </div>
+          <p class="dl-note">
+            鼠标这一版<b>不锁也能转</b>：不用先点一下，移鼠标就改视角，光标顶到画面边缘还会自己回身。手机是左边摇杆走、右边拖着看，技能键在右手边。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 里面有什么 ==================== -->
+<section class="inside" id="inside">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">作品 01 里有什么 / 03</div>
+      <h2 class="sec-title">一台手机，装了六个世界。</h2>
+      <p class="sec-sub">下面这些都在同一个文件里。互相能跳、数据能带过去、存档能接着用。它们里面还藏着作品 02。</p>
+    </div>
+    <div class="inside-grid">
+      <div class="icard reveal">
+        <span class="idx">01</span>
+        <div class="icard-ico"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="4"/><path d="M10 5.5h4M12 18.5h.01"/></svg></div>
+        <h4>假 iOS 桌面</h4>
+        <p>主屏、小组件、状态栏、控制中心，连液态玻璃的透光都做了。图标全是代码画的。</p>
+      </div>
+      <div class="icard reveal">
+        <span class="idx">02</span>
+        <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 7.5V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2.5M3 12h18"/></svg></div>
+        <h4>假 Steam</h4>
+        <p>模仿电脑版界面，有打折、好评率、评论区。库里躺着整整一套 V 社捆绑包，成就挂得比真号还齐。</p>
+      </div>
+      <div class="icard reveal">
+        <span class="idx">03</span>
+        <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l5-3 5 3v13M15 21V11h4v10"/><path d="M8 11h.01M8 14h.01M12 11h.01M12 14h.01"/></svg></div>
+        <h4>热狗城</h4>
+        <p>一座能走的城市。有红绿灯、斑马线、会自己开的车、能进的学校，还有从校门走出来的学生。</p>
+      </div>
+      <div class="icard reveal">
+        <span class="idx">04</span>
+        <div class="icard-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2.5"/><path d="M8 20h8M12 16v4M9 8.5l3-1.5v6"/></svg></div>
+        <h4>地铁与外卖</h4>
+        <p>五节车厢能走动，在车上吃东西会被对面的人拍照 —— 所以你也可以先掏出手机拍他。外卖有概率超时，超时能退款。</p>
+      </div>
+      <div class="icard reveal">
+        <span class="idx">05</span>
+        <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8v8M17 8v8M3 11v2M21 11v2"/></svg></div>
+        <h4>Bad Apple 与电视台</h4>
+        <p>Bad Apple 直接装在文件里本地播放，不跳外链。电视台能连按两下 A 回看旧节目，天气预报跟外面真天气一致。</p>
+      </div>
+      <div class="icard reveal">
+        <span class="idx">06</span>
+        <div class="icard-ico"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z"/><path d="M12 12v9.5M3.5 7 12 12l8.5-5"/></svg></div>
+        <h4>彩蛋与惩罚</h4>
+        <p>多次下水不浮上来，会被送进一个房间，得输入“豆包我错了”才能回来。命令提示符里还有一条 /hh。</p>
+        </div>
+      <div class="icard wide reveal">
+        <span class="idx">+</span>
+        <div class="icard-ico"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="12" y="9" width="7" height="12" rx="1.5"/><path d="M6.5 8.5V5a2.5 2.5 0 0 1 5 0v.5"/><circle cx="19.5" cy="5.5" r="2"/></svg></div>
+        <div class="txt">
+          <h4>作品 02 是另一个程序，不在这台手机里</h4>
+          <p>《GG's mod》是单独用 Godot 做的 3D 游戏，导出成 exe 和 apk 发布。手机里那个 2D 小沙盒只是它的迷你版，当成彩蛋塞在这儿 —— 真正的那份在上面那张卡里。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 时间线 ==================== -->
+<section class="timeline">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">它怎么长大的 / 04</div>
+      <h2 class="sec-title">三个月，从骗人开始。</h2>
+    </div>
+    <div class="tl-list">
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 09</div>
+        <h4>第一版，只为了整蛊一个人</h4>
+        <p>一个能开机、能划主屏的假界面，本来只打算骗韩韩三分钟。三分钟里它成功了，然后就被关掉了 —— 但我没关掉编辑器。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 09 · 另一个周末</div>
+        <h4>先在浏览器里练了一次突入</h4>
+        <p>假手机还在改的时候，顺手用 Three.js 写了个《严阵以待》味的突入小游戏：寒雨公寓、码头、地下据点、银行、天台五章，五把枪，人质不能打。后来一路补到 v3.3，触屏和键鼠都能玩。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 10</div>
+        <h4>从假手机变成假系统</h4>
+        <p>加了应用、加了设置、加了一整个假装是电脑客户端的商店。第一次出现“这个好像真的能用”的错觉。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 11</div>
+        <h4>城市长出来了</h4>
+        <p>热狗城上线。能走路之后一切都不一样了 —— 有红绿灯、有外卖、有地铁，还有一条下水道会把不听话的人传走。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 10 – 12</div>
+        <h4>另开一个坑：《GG's mod》</h4>
+        <p>开始拿 Godot 做一个真正的 3D 沙盒：GMod 风的界面、断肢和血泊、能自己建的地图、二十九格成就，还有那只摸一下就叫的鸭子。一路改到 V2.27，exe 和 apk 一起出。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 11</div>
+        <h4>岔出来一个假甜瓜沙盒</h4>
+        <p>迷上《甜瓜游乐场》，拿 Godot 仿了一个 2D 的，能拖能砸。修到第五轮卡在导出包和引擎版本对不上，改到烦，就没再动了 —— 存档留着，状态改成已停更。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 12</div>
+        <h4>又搭了一条雨夜的小唐人街</h4>
+        <p>想试试单文件能扛多重的 3D，于是有了那条街：红灯笼牌坊、面摊、义体诊所、湿地面反光。义体七件、容量只有 24，军械黑市八把枪，路边还能开走两辆浮空车。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 12</div>
+        <h4>干脆做了个只练身法的射击场</h4>
+        <p>想要 CS 那种蹬墙、二段跳、滑铲的爽感，就把整个场子做成霓虹风格：发光跳台当接力点，敌人一波一波刷。后来枪加到十一把、刀加到四把，切刀会转一圈，按 X 还能检视。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 12 · 现在</div>
+        <h4>六件都在改：v387 / V2.27 / 2077 / v3.3 / NEON RUSH / Portal 1.5</h4>
+        <p>给城市加学校、加停车位、加随学段换的手机；沙盒那边补成就、收地图、修联机；小唐人街补军械和可驾驶的车；突入游戏修操作和关卡；霓虹射击场把枪加到十一把、刀加到四把，地图又整体放大了一圈。五个版本号同时在涨，没有人喊停。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 12 · 刚做完</div>
+        <h4>第七个坑填上了：《Portal 1.5》</h4>
+        <p>一蓝一橙两扇门搬进横版 2D：扔方块、穿门，速度按两门夹角整体转过去，所以能从地上掉进门的瞬间被对面墙横甩出去。一共 16 关，从“觉醒”到“终章”，手感和落点一处处调过。官网那张卡已经从“研发中”换成“在线开玩”。</p>
+      </div>
+      <div class="tl-item reveal">
+        <img class="pin" src="assets/m_XyXcblRx0oI6u9xnWZVc8rP5nbb.png" alt="Panik 梗贴纸">
+        <div class="tl-year">2026 · 12 · 最新</div>
+        <h4>第八个坑：把《半条命》压成 2D 横版</h4>
+        <p>车站、克莱纳的实验室、运河航道、水障、黑山基地东区，一路到莱温霍姆 —— 六章压进一个 100 KB 的文件，零外部依赖。玩法是跑跳 + 撬棍 + 手枪 + SMG，剧情用打字机字幕一句句推，克莱纳和爱丽克斯的无线电都在里面。第六章叫「我们不进莱温霍姆…」，名字起得很有分寸，手底下一点没留情。</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-year">2026 · 12 · 最新</div>
+        <h4>第九件：抽词条的肉鸽《NEON DIVE》</h4>
+        <p>顶一波抽一张词条卡，稀有和传说同池，强化弹头、穿甲弹、暴击核心、护盾发生器混着来；枪和刀一共二十来件。挨枪时屏幕边上弹黄色箭头告诉你打击来自哪边，界面整套换成《赛博朋克 2077》的黄加洋红，扫描线压低铺满。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 团队 ==================== -->
+<section class="team" id="team">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">谁做的 / 05</div>
+      <h2 class="sec-title">工作室一共一个人，<br>外加一只被用坏的老鼠。</h2>
+      <p class="sec-sub">没有老板、没有分工、没有周会。所有人（一个人）都同意继续做下去。</p>
+    </div>
+    <div class="team-grid">
+      <div class="member reveal">
+        <div class="avatar a1">GG</div>
+        <div>
+          <h4>勾勾</h4>
+          <span>负责人 / 前端 / 美术 / 测试 / 客服</span>
+          <p>白天上学，晚上写代码。负责这个项目的每一个像素、每一个 bug，以及每次“就改最后一个小地方”之后的三个小时。</p>
+        </div>
+      </div>
+      <div class="member reveal">
+        <img class="pin" src="assets/m_KKNobelAuopBtyxxAvdcCWOfnJh.png" alt="猎头蟹 Z 轴梗贴纸">
+        <div class="avatar a2">AJ</div>
+        <div>
+          <h4>黑爵 AJ52</h4>
+          <span>外设 / 已服役</span>
+          <p>因为长时间精细拖动，换掉了原来那只 G502。现在这只更轻，也更沉默，从不抱怨加班。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 评价 ==================== -->
+<section class="quotes">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">他们怎么说 / 06</div>
+      <h2 class="sec-title">九个作品，<br>总共三个用户。</h2>
+    </div>
+    <div class="q-grid">
+      <div class="qcard reveal">
+        <div class="stars">★★★★★</div>
+        <blockquote>“他拿给我的时候，我真以为是一部新手机。后来发现能点进去，才发现被骗了 —— 但我玩了很久。”</blockquote>
+        <img class="pin" src="assets/m_RUc7bPbJoooFtVxVnLScxutxnRh.png" alt="半条命开门梗贴纸">
+        <footer><div class="q-av">H</div><div>韩韩 · 第一个受害者</div></footer>
+      </div>
+      <div class="qcard reveal">
+        <div class="stars">★★★★★</div>
+        <blockquote>“我本来只打算看两眼手机界面，结果他打开另一个程序，让我在一个 3D 城市里打人。打着打着胳膊掉了，我笑出声。”</blockquote>
+        <footer><div class="q-av">T</div><div>同学 · 路过试玩</div></footer>
+      </div>
+      <div class="qcard reveal">
+        <div class="stars">★★★★☆</div>
+        <blockquote>“更新比我们班交作业还勤。扣一星是因为他又在半夜改东西，屏幕光透到走廊里。”</blockquote>
+        <footer><div class="q-av">M</div><div>家里人 · 半夜巡查</div></footer>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 联系 ==================== -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="contact-box reveal">
+      <div class="contact-left">
+        <div class="eyebrow">联系 / 07</div>
+        <h2>想看？<br>开门就行。</h2>
+        <p>这里没有商务合作、没有报价单、没有需求沟通会 —— 因为就这九件东西，而且都已经在那儿了。你要做的只是打开它们，然后别在地铁上乱吃东西、别在沙盒里一直打同一只。</p>
+        <div class="contact-info">
+          <div class="ci"><b>活跃时间</b><span>放学后到深夜，具体看作业量</span></div>
+          <div class="ci"><b>在做的事</b><span>给热狗城加学校，给沙盒补成就</span></div>
+          <div class="ci"><b>接新项目吗</b><span>不接。两个已经够改了</span></div>
+        </div>
+      </div>
+      <div class="contact-right">
+        <form id="contactForm" novalidate>
+          <div class="field">
+            <label for="nm">你是谁</label>
+            <input id="nm" name="nm" type="text" placeholder="随便写，反正也不看" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="em">留个能找到你的方式</label>
+            <input id="em" name="em" type="text" placeholder="邮箱或微信号" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="ms">发现了什么 bug</label>
+            <textarea id="ms" name="ms" rows="4" placeholder="比如：在地铁里吃东西被拍到以后退不出去。"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary form-btn">
+            提交 bug
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="form-note">演示页面，提交不会真的发出去。</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 页脚 ==================== -->
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="#top" class="logo">
+          <div class="logo-mark"><img src="assets/m_DdDabnH13oIVfvxxn1kc4qbBn4d.png" alt="GG 工作室标志" /></div>
+          <div>GG 工作室<small>GG Studio</small></div>
+        </a>
+        <p>一个人，九件作品，一个还在涨的版本号。全部产出是一个能开机的假 iOS 26、一个用 Godot 做的 3D 沙盒、一条雨夜的赛博小街、一个突入作战小游戏、一个能蹬墙跑的身法射击、一个 16 关的 2D 传送门、一个六章剧情版的 2D 半条命、一个抽词条的肉鸽射击，和一个停在十一月的甜瓜沙盒。</p>
+      </div>
+      <div class="foot-col">
+        <h5>站内</h5>
+        <a href="#about">为什么就这九个</a>
+        <a href="#work">九件作品</a>
+        <a href="#inside">里面有什么</a>
+        <a href="#download">下载</a>
+        <a href="#team">谁做的</a>
+      </div>
+      <div class="foot-col">
+        <h5>关于</h5>
+        <span>作品数：9（1 个已停更）</span>
+        <span>当前版本：v387 / V2.27 / 2077 / v3.3 / NEON / 1.5 / HL2D / DIVE / 停</span>
+        <span>Portal 1.5：16 关已上线</span>
+        <span>半条命 2D：六章已上线</span>
+        <span>NEON DIVE：肉鸽已上线</span>
+        <span>下次更新：睡前</span>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>© 2026 GG 工作室 · 本站为整活官网，作品是真的，公司是装的</div>
+      <div class="gg-key" id="ggKey" title="按两下 G 看看会怎样">GG</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ==================== 点歌台 ==================== -->
+<div class="song-mask" id="songMask" aria-hidden="true">
+  <div class="song-panel" role="dialog" aria-modal="true" aria-label="点歌台">
+    <div class="song-head">
+      <div class="song-title"><b>点歌台</b><span>两个歌单 · 想听哪个点哪个</span></div>
+      <button class="song-close" id="songClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="song-body">
+      <div class="song-disc"><img class="song-disc-cover" id="songDiscCover" src="assets/m_Ennebx5gyoA2nVxnghAcXRqAncb.jpg" alt="歌单封面" /></div>
+      <div class="song-info">
+        <h4 id="songName">2077&amp;my love</h4>
+        <p id="songDesc">勾勾no狗狗 自己攒的。下面直接能放，看着晃就点一下唱片，它会停。</p>
+        <div class="song-actions">
+          <a class="btn btn-primary" id="songOpenLink" href="https://music.163.com" target="_blank" rel="noopener">去网易云听（更稳）</a>
+        </div>
+      </div>
+    </div>
+    <div class="song-bar">
+      <button class="sc ghost" id="songPrev" aria-label="上一首">‹</button>
+      <button class="sc" id="songPlay" aria-label="播放或暂停">▶</button>
+      <button class="sc ghost" id="songNext" aria-label="下一首">›</button>
+      <div class="song-now" id="songNow">点下面任意一首开始</div>
+      <div class="song-prog"><i id="songProg"></i></div>
+      <div class="song-time" id="songTime">0:00</div>
+    </div>
+    <div class="song-tabs" id="songTabs"></div>
+    <div class="song-list" id="songList"></div>
+  </div>
+</div>
+
+<!-- ==================== NEON RUSH 2 开场预告 ==================== -->
+<div class="teaser-mask" id="teaserMask" aria-hidden="true">
+  <div class="teaser-card" role="dialog" aria-modal="true" aria-label="霓虹冲刺 2 预告广告">
+    <div class="ad-stage" id="adStage">
+      <img class="ad-slide on" src="assets/nr2-menu.png" alt="霓虹冲刺 2 V0.2 主菜单" />
+      <img class="ad-slide" src="assets/m_Ssjobv7L1oUdx7xJGyVcmnconDc.jpg" alt="霓虹冲刺 2 宣传图：霓虹竞技场" />
+      <img class="ad-slide" src="assets/m_KQ5TbIW0Kobkj7xxKs3cw01Ontc.jpg" alt="霓虹冲刺 2 宣传图：实战画面" />
+      <span class="ad-badge">广告 · NEON RUSH 2 试玩</span>
+      <div class="ad-dots" id="adDots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="ad-body">
+      <span class="teaser-kicker">Teaser · Godot 4 试玩版</span>
+      <h2 class="teaser-title">霓虹冲刺 <em>2</em></h2>
+      <p class="teaser-sub"><b>五章剧情 · 四张地图 · 六把枪 · 六件配件</b>，外加一个后蜂。图里依次是主菜单、霓虹竞技场和实战画面。</p>
+      <p class="teaser-date"><i></i><b>DEMO V0.2</b> 已上线 · 现在就能下</p>
+      <p class="teaser-hint">V0.2 的 exe 已经挂上去了，<b>约 103 MB</b>，Windows 双击就能跑。广告关了也不怕，作品区那张粉色卡里是同一个下载按钮。</p>
+      <div class="teaser-actions">
+        <a class="btn btn-primary" id="teaserWait" href="https://aka.doubaocdn.com/s/3brDBOlguy" target="_blank" rel="noopener" download>下载 DEMO V0.2 · 约 103 MB</a>
+        <button type="button" class="btn btn-ghost" id="teaserClose">跳过广告，先看别的</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">已收到</span>
+</div>
+
+<div id="gameover">
+  <div class="go-inner">
+    <div class="go-title"><img src="assets/m_DdDabnH13oIVfvxxn1kc4qbBn4d.png" alt="GG" style="width:clamp(96px,22vw,180px);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 42px rgba(57,213,255,.45))" /></div>
+    <div class="go-sub">Game Over · 但你找到了彩蛋</div>
+    <div class="go-tip">真正的彩蛋在作品里：下水道、/hh、还有一句必须认错的话。</div>
+    <button class="go-btn" id="goBack">回到工作室</button>
+  </div>
+</div>
+
+<!-- ===== 进站惊吓：猎头蟹扑脸（每个会话只来一次） ===== -->
+<div id="scare" aria-hidden="true">
+  <img id="scareImg" src="assets/m_Mf24bAORaoIUJhxRlvIcFMgknyh.gif" alt="">
+  <button class="scare-skip" id="scareSkip">跳过 ››</button>
+  <div class="scare-tip">ignore the headcrab. it's fine. everything is fine.</div>
+</div>
+
+<script>
+/* 进站惊吓层：黑屏 0.25s → 猎头蟹扑脸 2.2s → 淡出。会话内只放一次，点了任意处立刻结束 */
+(function(){
+  const layer = document.getElementById('scare');
+  const img = document.getElementById('scareImg');
+  if(!layer || !img) return;
+  let done = false;
+  const end = () => {
+    if(done) return; done = true;
+    layer.classList.remove('on');
+    img.classList.remove('in');
+    document.body.classList.remove('locked');
+    document.body.style.overflow = '';
+    try{ sessionStorage.setItem('gg_scared','1'); }catch(e){}
+  };
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try{ seen = sessionStorage.getItem('gg_scared') === '1'; }catch(e){}
+  if(reduce || seen) return;
+
+  layer.addEventListener('click', end);
+  document.getElementById('scareSkip').addEventListener('click', end);
+  window.addEventListener('keydown', function onKey(e){ if(e.key === 'Escape'){ end(); window.removeEventListener('keydown', onKey); } });
+
+  layer.classList.add('on');
+  document.body.classList.add('locked');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { if(!done) img.classList.add('in'); }, 260);
+  setTimeout(end, 2500);
+})();
+</script>
+
+<!-- ===== 飘在页面上的歌词（跟着点歌台走） ===== -->
+<div id="lyricBox" aria-hidden="true">
+  <div class="lb-cur"><span class="lb-line" id="lbCur"></span></div>
+  <div class="lb-next" id="lbNextWrap"><span class="lb-line lb-line2" id="lbNext"></span></div>
+  <div class="lb-more" id="lbMore"></div>
+</div>
+
+<button id="lbSetBtn" type="button" aria-label="歌词设置" aria-expanded="false" aria-controls="lbPanel" title="歌词颜色和句数">
+  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.1 14.6a1.6 1.6 0 0 0 .32 1.77l.06.06a1.94 1.94 0 1 1-2.74 2.74l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a1.94 1.94 0 1 1-3.88 0v-.1a1.6 1.6 0 0 0-1.03-1.47 1.6 1.6 0 0 0-1.77.32l-.06.06a1.94 1.94 0 1 1-2.74-2.74l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a1.94 1.94 0 1 1 0-3.88h.1a1.6 1.6 0 0 0 1.47-1.03 1.6 1.6 0 0 0-.32-1.77l-.06-.06a1.94 1.94 0 1 1 2.74-2.74l.06.06a1.6 1.6 0 0 0 1.77.32h.08a1.6 1.6 0 0 0 .97-1.47V3a1.94 1.94 0 1 1 3.88 0v.1a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a1.94 1.94 0 1 1 2.74 2.74l-.06.06a1.6 1.6 0 0 0-.32 1.77v.08a1.6 1.6 0 0 0 1.47.97H21a1.94 1.94 0 1 1 0 3.88h-.1a1.6 1.6 0 0 0-1.47.97z"/></svg>
+</button>
+
+<div id="lbPanel" aria-hidden="true">
+  <div class="lp-head">歌词设置<span id="lpClose" role="button" tabindex="0" aria-label="关闭">✕</span></div>
+  <div class="lp-row"><span class="lp-label">颜色</span><div class="lp-colors" id="lpColors"></div></div>
+  <div class="lp-row"><span class="lp-label">同屏句数</span><div class="lp-counts" id="lpCounts"></div></div>
+  <div class="lp-row"><span class="lp-label">字号</span><div class="lp-size"><input id="lpSize" type="range" min="70" max="140" step="5" value="100" aria-label="歌词字号"><b id="lpSizeVal">100%</b></div></div>
+  <div class="lp-tip">改完立刻生效，会记在这台设备上</div>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+/* 滚动进度 + 导航 */
+const header = $('#header'), progress = $('#progress');
+function onScroll(){
+  const y = window.scrollY;
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.width = (h > 0 ? (y / h) * 100 : 0) + '%';
+  header.classList.toggle('scrolled', y > 20);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+/* 鼠标光晕 */
+const glow = $('#glow');
+let gx = -400, gy = -400, tx = -400, ty = -400;
+if (window.matchMedia('(pointer:fine)').matches) {
+  window.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+  (function loop(){
+    requestAnimationFrame(loop);
+    if (document.hidden) return;
+    if (Math.abs(tx - gx) < 0.4 && Math.abs(ty - gy) < 0.4) return;
+    gx += (tx - gx) * 0.055;
+    gy += (ty - gy) * 0.055;
+    glow.style.transform = `translate3d(${gx}px, ${gy}px, 0) translate(-50%, -50%)`;
+  })();
+} else { glow.style.display = 'none'; }
+
+/* 滚动淡入 */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+$$('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = Math.min(i % 4, 3) * 70 + 'ms';
+  io.observe(el);
+});
+
+/* 数字滚动 */
+const cio = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    const el = en.target;
+    const target = +el.dataset.count;
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const dur = 1400;
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min((now - t0) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = prefix + Math.round(target * eased) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    cio.unobserve(el);
+  });
+}, { threshold: 0.6 });
+$$('[data-count]').forEach(el => cio.observe(el));
+
+/* 表单 */
+const form = $('#contactForm'), toast = $('#toast'), toastText = $('#toastText');
+let toastTimer;
+function showToast(msg){
+  toastText.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const nm = $('#nm').value.trim();
+  const em = $('#em').value.trim();
+  const ms = $('#ms').value.trim();
+  if (!nm) { showToast('先告诉我们你是谁 🐱'); $('#nm').focus(); return; }
+  if (!em) { showToast('留个能找你的方式 📮'); $('#em').focus(); return; }
+  if (ms.length < 4) { showToast('bug 描述再具体一点 🧐'); $('#ms').focus(); return; }
+  const btn = form.querySelector('button');
+  const old = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '正在塞进待办…';
+  setTimeout(() => {
+    btn.disabled = false;
+    btn.innerHTML = old;
+    form.reset();
+    showToast('记下了，但我可能不会修 🎉');
+  }, 900);
+});
+
+/* 菜单 */const burger = $('#burger'), mobileMenu = $('#mobileMenu');
+function setMenu(open){
+  burger.classList.toggle('open', open);
+  mobileMenu.classList.toggle('open', open);
+  const bars = burger.querySelectorAll('span');
+  bars[0].style.transform = open ? 'translateY(6px) rotate(45deg)' : '';
+  bars[1].style.transform = open ? 'rotate(-45deg)' : '';
+}
+burger.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('open')));
+$$('.mobile-menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+/* Game Over 彩蛋 */
+const gameover = $('#gameover');
+let gPressed = 0, gTimer;
+const openGO = () => { gameover.classList.add('on'); document.body.classList.add('locked'); };
+const closeGO = () => { gameover.classList.remove('on'); document.body.classList.remove('locked'); };
+$('#goBack').addEventListener('click', closeGO);
+$('#ggKey').addEventListener('click', openGO);
+
+/* 液态玻璃：高光跟着鼠标走 */
+(function(){
+  const cards = $$('.show-card,.acard,.icard,.contact-box');
+  cards.forEach(c => {
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      c.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+      c.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+    });
+    c.addEventListener('pointerleave', () => { c.style.setProperty('--mx','50%'); c.style.setProperty('--my','-10%'); });
+  });
+})();
+
+
+/* 彩蛋：连续点 10 下 GG 图标，工作室会一层层化灰、最后变成空气（刷新就好） */
+(function(){
+  const logoLinks = $$('.logo');
+  const marks = $$('.logo-mark');
+  let hits = 0, resetTimer = null, dissolving = false;
+  const RESET = 1700;
+
+  function paint(f){
+    marks.forEach(m => {
+      m.style.transition = 'filter .45s ease, transform .45s ease, opacity .45s ease';
+      m.style.filter = f <= 0 ? 'none'
+        : `grayscale(${(f * 0.95).toFixed(2)}) brightness(${(1 - f * 0.45).toFixed(2)}) blur(${(f * 1.3).toFixed(2)}px)`;
+      m.style.transform = f <= 0 ? '' : `rotate(${(Math.random() * 6 - 3).toFixed(1)}deg) scale(${(1 - f * 0.08).toFixed(3)})`;
+      m.style.opacity = f <= 0 ? '' : String(1 - f * 0.5);
+    });
+  }
+
+  function knock(){
+    document.body.classList.remove('knock');
+    void document.body.offsetWidth;
+    document.body.classList.add('knock');
+  }
+
+  function bump(){
+    if (dissolving) return;
+    hits++;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { hits = 0; paint(0); }, RESET);
+    paint(Math.min(hits, 9) / 9);
+    if (hits >= 7) knock();
+    if (hits >= 10) { hits = 0; clearTimeout(resetTimer); dissolve(); }
+  }
+
+  function dissolve(){
+    dissolving = true;
+    document.body.classList.add('fading');
+    knock();
+
+    const blocks = Array.from(document.body.children).filter(el => {
+      if (/^(SCRIPT|STYLE|LINK|META)$/.test(el.tagName)) return false;
+      if (el.id === 'air') return false;
+      const r = el.getBoundingClientRect();
+      return r.height > 0 || getComputedStyle(el).position === 'fixed';
+    });
+
+    blocks.forEach((el, i) => {
+      el.style.transition = 'opacity 2.5s ease, filter 2.5s ease, transform 2.5s cubic-bezier(.36,0,.28,1)';
+      el.style.transitionDelay = (i * 95) + 'ms';
+      el.style.transformOrigin = '50% 0%';
+      requestAnimationFrame(() => {
+        el.style.opacity = '0';
+        el.style.filter = 'blur(15px) saturate(0) brightness(1.18)';
+        el.style.transform = 'translateY(-48px) scale(.975)';
+        el.style.pointerEvents = 'none';
+      });
+    });
+
+    const total = blocks.length * 95 + 1500;
+    setTimeout(() => {
+      document.body.innerHTML = '';
+      document.body.style.background = '#05060a';
+      const air = document.createElement('div');
+      air.id = 'air';
+      air.innerHTML = '<b>空气</b><span>GG 工作室刚刚把自己删掉了。</span><i>刷新一下，它又回来了。</i>';
+      document.body.appendChild(air);
+      document.body.classList.remove('fading');
+      requestAnimationFrame(() => air.classList.add('on'));
+    }, total);
+  }
+
+  logoLinks.forEach(a => a.addEventListener('click', e => { if (dissolving) e.preventDefault(); else bump(); }));
+})();
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeGO(); return; }
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key.toLowerCase() === 'g') {
+    gPressed++;
+    clearTimeout(gTimer);
+    gTimer = setTimeout(() => { gPressed = 0; }, 700);
+    if (gPressed >= 2) { gPressed = 0; openGO(); }
+  }
+});
+
+/* HERO 星空连线 */
+(function starsCanvas(){
+  const cv = $('#stars'), ctx = cv.getContext('2d');
+  let w, h, dpr, pts = [];
+  const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function resize(){
+    const box = cv.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = box.width; h = box.height;
+    cv.width = w * dpr; cv.height = h * dpr;
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(60, Math.round(w / 22));
+    pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.09, vy: (Math.random() - 0.5) * 0.09,
+      r: Math.random() * 1.5 + 0.7
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j];
+        const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < 18000) {
+          ctx.strokeStyle = `rgba(180,255,57,${(1 - d2 / 18000) * 0.16})`;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(200,255,140,.55)';
+      ctx.fill();
+    });
+  }
+  function tick(){
+    if (!running) return;
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      p.x = Math.max(0, Math.min(w, p.x));
+      p.y = Math.max(0, Math.min(h, p.y));
+    });
+    draw();
+    requestAnimationFrame(tick);
+  }
+  let running = false, onScreen = true;
+  function start(){
+    if (reduce || running || !onScreen || document.hidden) return;
+    running = true;
+    requestAnimationFrame(tick);
+  }
+  function stop(){ running = false; }
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  if (reduce) { draw(); return; }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      onScreen = es[0].isIntersecting;
+      onScreen ? start() : stop();
+    }, { threshold: 0 }).observe(cv);
+  } else { start(); }
+
+  document.addEventListener('visibilitychange', () => {
+    document.hidden ? stop() : (running ? null : start());
+  });
+})();
+/* 点歌台：站内播放（网易云外链音频直链） */
+(function musicPanel(){
+  const PLAYLISTS = [
+    { name:'2077&my love', by:'勾勾no狗狗', id:'18677997003',
+      cover:'assets/m_Ennebx5gyoA2nVxnghAcXRqAncb.jpg',
+      desc:'勾勾no狗狗 自己攒的。下面直接能放，看着晃就点一下唱片，它会停。',
+      tracks:[
+    { cn:'光辉之日·合唱版', orig:'Great Days Units Ver.', id:454924510 },
+    { cn:'救救我', orig:'ヘルプミー', id:3675689365 },
+    { cn:'新创世纪', orig:'New Genesis', id:3452568314 },
+    { cn:'精致武器', orig:'Delicate Weapon', id:1496089150 },
+    { cn:'深夜之门～留在我身边（2023混音）', orig:'真夜中のドア〜stay with me (2023 mix)', id:2053101040 },
+    { cn:'哇哇哇世界（feat. 花里みのり&小豆沢こはね&初音未来）', orig:'ワーワーワールド (feat. 花里みのり&小豆沢こはね&初音ミク)', id:1914691470 },
+    { cn:'美人鱼', orig:'美人鱼', id:108931 },
+    { cn:'信仰的制造方法', orig:'信仰の作り方', id:3440905237 },
+    { cn:'你好', orig:'Hello', id:33211676 },
+    { cn:'咖啡', orig:'coffee', id:2009179575 },
+    { cn:'目标是宝可梦大师\'98（2019重制）', orig:'めざせポケモンマスター\'98(2019 Remaster)', id:1390025834 },
+    { cn:'被包装好的', orig:'Packaged', id:22760401 },
+    { cn:'海阔天空', orig:'海阔天空', id:1357374736 },
+    { cn:'狼烟（8bit版）', orig:'狼煙 (8bit ver.)', id:1886076167 },
+    { cn:'春岚', orig:'春嵐', id:1456486939 },
+    { cn:'群青（混音版）', orig:'群青 (Remix)', id:2007396062 },
+    { cn:'展示中毒（feat. 初音未来）', orig:'展示中毒 (feat. Hatsune Miku)', id:3437601567 },
+    { cn:'依然闪耀（feat. 重音Teto）', orig:'Still Shining (feat. 重音テト)', id:3360814177 },
+    { cn:'光辉岁月', orig:'光辉岁月', id:3443210511 },
+    { cn:'鸦空', orig:'Raven Sky', id:3448630697 },
+    { cn:'花', orig:'flos', id:573581063 },
+    { cn:'小小的我', orig:'ちっちゃな私', id:2084302199 },
+    { cn:'深海少女', orig:'しんかいしょうじょ', id:29023577 },
+    { cn:'烂掉的白月光', orig:'烂掉的白月光', id:2626464399 },
+    { cn:'科学（feat. 重音Teto）', orig:'サイエンス (feat. 重音テト)', id:2656567752 },
+    { cn:'我真想待在你家', orig:'I Really Want to Stay at Your House', id:2082259634 },
+    { cn:'永不消逝', orig:'Never Fade Away', id:1810257000 }
+      ] },
+    { name:'半衰期', by:'勾勾no狗狗', id:'18601886691',
+      cover:'assets/m_NsoobrYjOoI2m1xgeTYcKcGnnGL.jpg',
+      desc:'Valve 那套原声都在这里：警报、主题曲、片尾，一股黑山味。',
+      tracks:[
+        { cn:'警报节拍', orig:'Klaxon Beat', id:1428895027 },
+        { cn:'半衰期', orig:'Half-life', id:1465415770 },
+        { cn:'Valve主题曲（长版·危险环境）', orig:'Valve Theme [Long Version] (Hazardous Environments)', id:5056045 },
+        { cn:'Valve主题曲（加长版）', orig:'Valve Theme (Extended)', id:1428894611 },
+        { cn:'核任务即兴曲（有秘密在操纵我们）', orig:'Nuclear Mission Jam (Something Secret Steers Us)', id:5056049 },
+        { cn:'警报节拍（原版）', orig:'Klaxon Beat', id:5056038 },
+        { cn:'制作名单／片尾曲（追踪装置）', orig:'Credits / Closing Theme (Tracking Device)', id:5056059 }
+      ] }
+  ];
+  let curP = 0;
+  let TRACKS = PLAYLISTS[0].tracks;
+  const mask = $('#songMask'), btnOpen = $('#musicOpen'), btnOpenM = $('#musicOpenMobile');
+  if(!mask) return;
+  const disc = $('.song-disc'), listBox = $('#songList');
+  const nowEl = $('#songNow'), prog = $('#songProg'), timeEl = $('#songTime'), playBtn = $('#songPlay');
+  const audio = new Audio();
+  audio.preload = 'none';
+  let idx = -1;
+  const fmt = t => { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+
+  function ui(){
+    const playing = idx >= 0 && !audio.paused && !audio.error;
+    if(playBtn) playBtn.textContent = playing ? '❚❚' : '▶';
+    if(disc) disc.classList.toggle('paused', !playing);
+    $$('#songList a').forEach(a => a.classList.toggle('on', +a.dataset.i === idx));
+    if(idx < 0 && nowEl) nowEl.textContent = '点下面任意一首开始';
+  }
+  /* ---- 歌词：运行时向网易云要 LRC，飘到页面右上角 ---- */
+  const lyricBox = $('#lyricBox'), lbCur = $('#lbCur'), lbNext = $('#lbNext'), lbNextWrap = $('#lbNextWrap'), lbMore = $('#lbMore');
+  let LINES = [], lIdx = -1, lWant = 0, lLastT = -1;
+  const CREDITS = /^(作词|作曲|编曲|制作人|制作|混音|母带|录音|和声|吉他|贝斯|鼓|出品|发行|监制|策划|统筹|封面|翻译|校对|词|曲|Lyricist|Lyrics|Composer|Arranger|Producer|Mixing|Mixed|Mastering|Mastered|Guitar|Bass|Drums|Vocals|Written)\s*[:：]/i;
+  function parseLrc(txt){
+    if(!txt || /^\s*$/.test(txt)) return [];
+    const out = [];
+    txt.split(/\r?\n/).forEach(raw => {
+      const stamps = raw.match(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g);
+      if(!stamps) return;
+      const text = raw.replace(/\[[^\]]*\]/g, '').trim();
+      if(!text || CREDITS.test(text)) return;
+      stamps.forEach(st => {
+        const m = st.match(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/);
+        if(!m) return;
+        const ms = (+m[1]) * 60 + (+m[2]) + (m[3] ? (+m[3].padEnd(3, '0')) / 1000 : 0);
+        out.push({ t: ms, s: text });
+      });
+    });
+    return out.sort((a, b) => a.t - b.t);
+  }
+  function setLyricOn(on){
+    if(!lyricBox) return;
+    const show = !!(on && LINES.length);
+    lyricBox.classList.toggle('on', show);
+    document.body.classList.toggle('lyric-on', show);
+  }
+  function fadeSwap(el, text, quiet){
+    if(!el) return;
+    if(el.textContent === text && !el._animOn) return;
+    if(el._raf){ cancelAnimationFrame(el._raf); el._raf = 0; }
+    el._animOn = true;
+    const hasOld = !!el.textContent;
+    const rapid = hasOld && (performance.now() - (el._swapAt || 0) < 260); // 连着换句时跳过淡出
+    el._swapAt = performance.now();
+    const OUT = (hasOld && !rapid && !quiet) ? 170 : 0;   // 只有当前句淡出，副句直接换
+    const IN = quiet ? 200 : (hasOld ? 330 : 260);        // 新句子浮上来
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const t0 = performance.now();
+    let swapped = !hasOld || rapid || !!quiet;
+    if(swapped) el.textContent = text;
+    function frame(now){
+      const t = now - t0;
+      if(t < OUT){
+        const k = ease(t / OUT);
+        el.style.opacity = (1 - k).toFixed(3);
+        el.style.transform = 'translateY(' + (-16 * k).toFixed(2) + 'px)';
+        el._raf = requestAnimationFrame(frame);
+        return;
+      }
+      if(!swapped){ el.textContent = text; swapped = true; }
+      const t2 = t - OUT;
+      const k2 = ease(Math.min(1, t2 / IN));
+      el.style.opacity = k2.toFixed(3);
+      el.style.transform = 'translateY(' + (18 * (1 - k2)).toFixed(2) + 'px)';
+      if(t2 < IN){ el._raf = requestAnimationFrame(frame); return; }
+      el.style.opacity = '';
+      el.style.transform = '';
+      el._animOn = false;
+      el._raf = 0;
+    }
+    el._raf = requestAnimationFrame(frame);
+  }
+  function syncLyric(t){
+    if(!LINES.length || !lbCur) return;
+    let i = -1;
+    for(let k = 0; k < LINES.length; k++){ if(LINES[k].t <= t + 0.25) i = k; else break; }
+    /* 流式音频的 currentTime 偶尔会往回吐几十毫秒，指数跟着倒退就会两句来回闪，
+       所以小幅回跳一律不动；只有真的往回拖了 3 秒以上（换进度）才允许重来 */
+    if(i >= 0 && lIdx >= 0 && i < lIdx && lIdx - i <= 2 && (lLastT - t) < 3) i = lIdx;
+    if(t > 0) lLastT = t;
+    if(i === lIdx) return;
+    lIdx = i;
+    renderLyric(i);
+    if(i >= 0) setLyricOn(true);
+  }
+
+  /* ---- 歌词设置：颜色 + 同屏句数（2–5） ---- */
+  const LP_KEY = 'gg_lyric_pref';
+  const LP_COLORS = ['#2ff2d8','#66d9ff','#c9a7ff','#ff7ad9','#b4ff39','#eaf2ff'];
+  const LP = { color: LP_COLORS[0], lines: 2, size: 1 };
+  try{
+    const raw = localStorage.getItem(LP_KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(LP_COLORS.indexOf(o.color) > -1) LP.color = o.color;
+      if(o.lines >= 2 && o.lines <= 5) LP.lines = o.lines;
+      if(o.size >= 0.7 && o.size <= 1.4) LP.size = o.size;
+    }
+  }catch(e){}
+  const moreEls = [];
+  if(lbMore){
+    for(let k = 0; k < 3; k++){
+      const sp = document.createElement('span');
+      sp.className = 'lb-line lb-line2';
+      sp.style.display = 'none';
+      lbMore.appendChild(sp);
+      moreEls.push(sp);
+    }
+  }
+  function hex2rgb(h){
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);
+    return m ? [+('0x'+m[1]), +('0x'+m[2]), +('0x'+m[3])] : [47,242,216];
+  }
+  function applyLpColor(){
+    if(!lyricBox) return;
+    const c = hex2rgb(LP.color), r = c[0], g = c[1], b = c[2], st = lyricBox.style;
+    st.setProperty('--lbfs', String(LP.size));
+    st.setProperty('--lbc', LP.color);
+    st.setProperty('--lbc-dim', 'rgba('+r+','+g+','+b+',.58)');
+    st.setProperty('--lbc-faint', 'rgba('+r+','+g+','+b+',.34)');
+    st.setProperty('--lbc-glow-a', 'rgba('+r+','+g+','+b+',.45)');
+    st.setProperty('--lbc-glow-b', 'rgba('+r+','+g+','+b+',.16)');
+  }
+  function saveLp(){ try{ localStorage.setItem(LP_KEY, JSON.stringify(LP)); }catch(e){} }
+  function setLineHo(el, text, quiet){
+    if(!el) return;
+    if(text){ el.style.display = ''; fadeSwap(el, text, quiet); }
+    else { fadeSwap(el, ''); setTimeout(() => { if(el && !el.textContent) el.style.display = 'none'; }, 320); }
+  }
+  function renderLyric(i){
+    if(!lbCur) return;
+    if(i < 0){
+      setLineHo(lbCur, ''); setLineHo(lbNext, '');
+      moreEls.forEach(el => setLineHo(el, ''));
+      if(lbNextWrap) setTimeout(() => { if(lbNextWrap && !lbNext.textContent) lbNextWrap.style.display = 'none'; }, 320);
+      return;
+    }
+    setLineHo(lbCur, LINES[i].s);
+    const follow = [];
+    for(let k = 1; k < LP.lines; k++){ if(LINES[i + k]) follow.push(LINES[i + k].s); }
+    if(lbNextWrap){
+      if(follow[0]){ lbNextWrap.style.display = ''; setLineHo(lbNext, follow[0], true); }
+      else { setLineHo(lbNext, ''); setTimeout(() => { if(lbNextWrap && !lbNext.textContent) lbNextWrap.style.display = 'none'; }, 320); }
+    }
+    moreEls.forEach((el, k) => setLineHo(el, follow[k + 1] || '', true));
+  }
+  function refreshLyric(){ if(lIdx > -1) renderLyric(lIdx); }
+
+  const setBtn = $('#lbSetBtn'), setPanel = $('#lbPanel'), colorsBox = $('#lpColors'), countsBox = $('#lpCounts');
+  function syncLpSel(){
+    $$('.lp-swatch').forEach(b => b.classList.toggle('on', b.dataset.c === LP.color));
+    $$('.lp-count').forEach(b => b.classList.toggle('on', +b.textContent === LP.lines));
+  }
+  function toggleLpPanel(open){
+    if(!setPanel) return;
+    const on = (open === undefined) ? !setPanel.classList.contains('open') : open;
+    setPanel.classList.toggle('open', on);
+    setPanel.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if(setBtn) setBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  if(colorsBox){
+    LP_COLORS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'lp-swatch'; b.dataset.c = c;
+      b.style.background = c; b.setAttribute('aria-label', '歌词颜色 ' + c);
+      b.addEventListener('click', e => { e.stopPropagation(); LP.color = c; applyLpColor(); saveLp(); syncLpSel(); });
+      colorsBox.appendChild(b);
+    });
+  }
+  if(countsBox){
+    [2,3,4,5].forEach(n => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'lp-count'; b.textContent = n;
+      b.setAttribute('aria-label', '同屏显示 ' + n + ' 句');
+      b.addEventListener('click', e => { e.stopPropagation(); LP.lines = n; saveLp(); syncLpSel(); refreshLyric(); });
+      countsBox.appendChild(b);
+    });
+  }
+  const sizeInput = $('#lpSize'), sizeVal = $('#lpSizeVal');
+  if(sizeInput){
+    sizeInput.value = Math.round(LP.size * 100);
+    if(sizeVal) sizeVal.textContent = Math.round(LP.size * 100) + '%';
+    sizeInput.addEventListener('input', e => {
+      e.stopPropagation();
+      LP.size = Math.max(0.7, Math.min(1.4, (+sizeInput.value) / 100));
+      if(sizeVal) sizeVal.textContent = Math.round(LP.size * 100) + '%';
+      applyLpColor(); saveLp();
+    });
+    sizeInput.addEventListener('click', e => e.stopPropagation());
+  }
+  if(setBtn) setBtn.addEventListener('click', e => { e.stopPropagation(); toggleLpPanel(); });
+  if(setPanel) setPanel.addEventListener('click', e => e.stopPropagation());
+  const lpClose = $('#lpClose');
+  if(lpClose) lpClose.addEventListener('click', () => toggleLpPanel(false));
+  document.addEventListener('click', () => toggleLpPanel(false));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') toggleLpPanel(false); });
+  applyLpColor(); syncLpSel();
+  function loadLyric(songId){
+    LINES = []; lIdx = -1; lWant = songId;
+    if(lbCur) lbCur.textContent = '';
+    if(lbNext) lbNext.textContent = '';
+    moreEls.forEach(el => { el.textContent = ''; el.style.display = 'none'; });
+    setLyricOn(false);
+    fetch('https://api.injahow.cn/meting/?type=lrc&id=' + songId, { cache: 'no-store' })
+      .then(r => r.text())
+      .then(txt => {
+        if(lWant !== songId) return;
+        LINES = parseLrc(txt);
+        if(LINES.length && idx >= 0 && !audio.paused) setLyricOn(true);
+        syncLyric(audio.currentTime || 0);
+      })
+      .catch(() => {});
+  }
+
+  function play(i){
+    idx = i;
+    if(nowEl) nowEl.textContent = TRACKS[i].cn;
+    loadLyric(TRACKS[i].id);
+    audio.src = 'https://music.163.com/song/media/outer/url?id=' + TRACKS[i].id + '.mp3';
+    const pr = audio.play();
+    if(pr && pr.catch) pr.catch(() => { if(nowEl) nowEl.textContent = '这首点不动（浏览器拦了自动播放），再点一次 ▶'; ui(); });
+    ui();
+  }
+  function toggle(){ if(idx < 0){ play(0); return; } audio.paused ? audio.play() : audio.pause(); }
+  function step(d){ if(idx < 0){ play(0); return; } play((idx + d + TRACKS.length) % TRACKS.length); }
+
+  audio.addEventListener('play', ui);
+  let lpOffT = 0;
+  audio.addEventListener('pause', () => {
+    ui();
+    clearTimeout(lpOffT);
+    lpOffT = setTimeout(() => { if(audio.paused) setLyricOn(false); }, 400);
+  });
+  audio.addEventListener('ended', () => step(1));
+  audio.addEventListener('error', () => { if(nowEl) nowEl.textContent = '这首放不了（网易云那边限），点它去网易云听'; ui(); });
+  audio.addEventListener('play', () => { clearTimeout(lpOffT); setLyricOn(LINES.length > 0); });
+  audio.addEventListener('timeupdate', () => {
+    syncLyric(audio.currentTime);
+    const d = audio.duration || 0;
+    if(prog) prog.style.width = d ? (audio.currentTime / d * 100) + '%' : '0%';
+    if(timeEl) timeEl.textContent = fmt(audio.currentTime);
+  });
+
+  function renderList(){
+    if(!listBox) return;
+    listBox.innerHTML = '<div class="song-list-hint">点一首，就在这儿放（中文名是我翻的，下面小字是原名）：</div><ol>' +
+      TRACKS.map((t, i) => '<li><a data-i="' + i + '" href="https://music.163.com/song?id=' + t.id + '" target="_blank" rel="noopener">' +
+        '<span class="t"><b>' + t.cn + '</b><i>' + t.orig + '</i></span></a></li>').join('') +
+      '</ol>';
+  }
+  if(listBox){
+    listBox.addEventListener('click', e => {
+      const a = e.target.closest('a[data-i]');
+      if(!a) return;
+      e.preventDefault();
+      play(+a.dataset.i);
+    });
+  }
+
+  const nameEl = $('#songName'), descEl = $('#songDesc'), openLink = $('#songOpenLink'),
+        tabsBox = $('#songTabs'), coverEl = $('#songDiscCover');
+
+  function syncHead(){
+    const p = PLAYLISTS[curP];
+    if(nameEl) nameEl.textContent = p.name;
+    if(descEl) descEl.textContent = p.desc;
+    if(openLink) openLink.href = 'https://music.163.com/playlist?id=' + p.id;
+    if(coverEl){ coverEl.src = p.cover; coverEl.alt = '《' + p.name + '》歌单封面'; }
+    if(tabsBox){
+      tabsBox.innerHTML = PLAYLISTS.map((x, i) =>
+        '<button data-p="' + i + '" class="' + (i === curP ? 'on' : '') + '">' + (i === 0 ? '歌单 1 · ' : '歌单 2 · ') + x.name + '</button>'
+      ).join('');
+    }
+    renderList();
+  }
+  function switchP(i){
+    if(i === curP) return;
+    try { audio.pause(); } catch(err) {}
+    audio.removeAttribute('src');
+    idx = -1;
+    curP = i;
+    TRACKS = PLAYLISTS[i].tracks;
+    if(prog) prog.style.width = '0%';
+    if(timeEl) timeEl.textContent = '0:00';
+    if(nowEl) nowEl.textContent = '点下面任意一首开始';
+    syncHead();
+    ui();
+  }
+  if(tabsBox) tabsBox.addEventListener('click', e => {
+    const b = e.target.closest('button[data-p]');
+    if(b) switchP(+b.dataset.p);
+  });
+  syncHead();
+
+  if(disc) disc.addEventListener('click', toggle);
+  if(playBtn) playBtn.addEventListener('click', toggle);
+  const prevB = $('#songPrev'), nextB = $('#songNext');
+  if(prevB) prevB.addEventListener('click', () => step(-1));
+  if(nextB) nextB.addEventListener('click', () => step(1));
+
+  function open(){
+    const pn = $('.song-panel'); if(pn) pn.scrollTop = 0;
+    mask.classList.add('on'); mask.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    if(lyricBox) lyricBox.classList.add('hide');
+  }
+  function close(){ mask.classList.remove('on'); mask.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; if(lyricBox) lyricBox.classList.remove('hide'); }
+  btnOpen && btnOpen.addEventListener('click', open);
+  btnOpenM && btnOpenM.addEventListener('click', () => {
+    const mm = document.getElementById('mobileMenu'); if(mm) mm.classList.remove('open');
+    const bg = document.getElementById('burger'); if(bg) bg.classList.remove('open');
+    open();
+  });
+  $('#songClose').addEventListener('click', close);
+  mask.addEventListener('click', e => { if(e.target === mask) close(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && mask.classList.contains('on')) close(); });
+
+  if(disc) disc.classList.add('paused');
+  ui();
+  if(location.hash === '#song' && btnOpen) btnOpen.click();
+})();
+
+</script>
+
+<!-- ==================== NEON RUSH 2 预告：开场弹出 + DEMO 占位 ==================== -->
+<script>
+(function nr2Teaser(){
+  const mask = document.getElementById('teaserMask');
+  const waitBtn = document.getElementById('teaserWait');
+  const closeBtn = document.getElementById('teaserClose');
+  const demoBtn = document.getElementById('nr2DemoBtn');
+  const KEY = 'nr2_teaser_seen';
+
+  /* 广告图轮播：只在弹层开着时跑，关了立刻停 */
+  const stage = document.getElementById('adStage');
+  const dotsBox = document.getElementById('adDots');
+  const slides = stage ? Array.from(stage.querySelectorAll('.ad-slide')) : [];
+  const dots = dotsBox ? Array.from(dotsBox.querySelectorAll('i')) : [];
+  let adIdx = 0, adTimer = null;
+  function paint(i){
+    adIdx = i % (slides.length || 1);
+    slides.forEach((s, k) => s.classList.toggle('on', k === adIdx));
+    dots.forEach((d, k) => d.classList.toggle('on', k === adIdx));
+  }
+  function startAd(){
+    if (!slides.length || adTimer) return;
+    adTimer = setInterval(() => paint(adIdx + 1), 3200);
+  }
+  function stopAd(){ if (adTimer) { clearInterval(adTimer); adTimer = null; } }
+  stage && stage.addEventListener('click', () => { paint(adIdx + 1); });
+
+  function tell(msg){
+    if (typeof showToast === 'function') { showToast(msg); return; }
+    const t = document.getElementById('toast'), tt = document.getElementById('toastText');
+    if (!t || !tt) return;
+    tt.textContent = msg; t.classList.add('show');
+    clearTimeout(window.__nr2Timer);
+    window.__nr2Timer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  function show(){
+    if (!mask) return;
+    mask.classList.add('on');
+    mask.setAttribute('aria-hidden', 'false');
+    startAd();
+  }
+  function hide(){
+    if (!mask) return;
+    mask.classList.remove('on');
+    mask.setAttribute('aria-hidden', 'true');
+    stopAd();
+    try { sessionStorage.setItem(KEY, '1'); } catch(e){}
+  }
+
+  let seen = false;
+  try { seen = sessionStorage.getItem(KEY) === '1'; } catch(e){}
+  if (!seen) setTimeout(show, 700);
+  closeBtn && closeBtn.addEventListener('click', hide);
+  mask && mask.addEventListener('click', e => { if (e.target === mask) hide(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mask && mask.classList.contains('on')) hide();
+  });
+
+  // V0.2 已上线，两个按钮都是真下载，不再弹“敬请期待”
+})();
+
+/* 手机端：作品卡一排两个，点一下展开/收起 */
+(function mobileCardFold(){
+  const mq = window.matchMedia('(max-width:820px)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = Array.from(document.querySelectorAll('.showcase .show-card'));
+  if (!cards.length) return;
+
+  /* 每张小窗：加一层扫光；再按卡片里的第一个链接，铺一块「点画面进游戏」 */
+  cards.forEach(card => {
+    const vis = card.querySelector('.show-visual');
+    if (!vis) return;
+    if (!vis.querySelector('.pv-sheen')) {
+      const sh = document.createElement('i');
+      sh.className = 'pv-sheen';
+      sh.setAttribute('aria-hidden', 'true');
+      vis.appendChild(sh);
+    }
+    const src = card.querySelector('.dl a[href*="doubao.link/app"]') || card.querySelector('.dl a.dl-btn[href]') || card.querySelector('.dl a[href]') || card.querySelector('a.dl-btn[href]');
+    if (src && !vis.querySelector('.play-hit')) {
+      const hit = document.createElement('a');
+      hit.className = 'play-hit';
+      hit.href = src.getAttribute('href');
+      if (src.getAttribute('target')) hit.target = src.getAttribute('target');
+      else hit.target = '_blank';
+      hit.rel = 'noopener';
+      const H = hit.getAttribute('href') || '';
+      const isGame = H.indexOf('doubao.link/app') > -1;
+      hit.innerHTML = isGame
+        ? '<b>全屏开打</b><span>点这块画面直接进游戏</span>'
+        : '<b>点这里下载</b><span>点这块画面开始下载 / 开文件</span>';
+      vis.appendChild(hit);
+    }
+  });
+
+  /* 只有进了视野、且是手机端，小窗里的画面才动（省电、防卡） */
+  if (!calm && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(list => {
+      list.forEach(en => {
+        en.target.classList.toggle('pv', en.isIntersecting && mq.matches);
+      });
+    }, { rootMargin: '90px 0px' });
+    cards.forEach(c => io.observe(c));
+    const resync = () => {
+      if (!mq.matches) cards.forEach(c => c.classList.remove('pv'));
+    };
+    if (mq.addEventListener) mq.addEventListener('change', resync);
+    else if (mq.addListener) mq.addListener(resync);
+  }
+
+  function closeAll(except){
+    cards.forEach(c => { if (c !== except) c.classList.remove('open'); });
+  }
+  cards.forEach(card => {
+    card.addEventListener('click', e => {
+      if (!mq.matches) return;
+      if (e.target.closest('a,button,input,iframe,audio,video')) return;
+      const isOpen = card.classList.contains('open');
+      if (!isOpen) closeAll(card);
+      card.classList.toggle('open', !isOpen);
+      if (!isOpen) {
+        setTimeout(() => {
+          const top = card.getBoundingClientRect().top;
+          if (top < 64) window.scrollBy({ top: top - 64, behavior: 'smooth' });
+        }, 240);
+      }
+    });
+  });
+})();
+</script>
+<!-- ===== 卡片立体倾斜 ===== -->
+<script>
+(function(){
+  const fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!fine || calm) return;
+  const els = Array.from(document.querySelectorAll('.show-card,.acard,.icard,.member,.qcard'));
+  els.forEach(el => {
+    let raf = 0, rx = 0, ry = 0;
+    const apply = () => {
+      raf = 0;
+      el.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+    };
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - .5;
+      const py = (e.clientY - r.top) / r.height - .5;
+      rx = -py * 4.2; ry = px * 5.4;
+      el.classList.add('tilt-live');
+      if(!raf) raf = requestAnimationFrame(apply);
+    });
+    el.addEventListener('pointerleave', () => {
+      el.classList.remove('tilt-live');
+      el.style.transform = '';
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
