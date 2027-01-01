@@ -1215,10 +1215,15 @@ header.scrolled{
 /* 蜂鸣协议卡（第 10 件）：实机图整块铺满左栏 */
 .honey-card{border-color:rgba(180,255,57,.26)}
 .honey-card:hover{border-color:rgba(180,255,57,.5);box-shadow:0 34px 80px rgba(180,255,57,.12)}
-.honey-card .show-visual{padding:0;display:block;background:#070a06}
-.honey-card .show-visual img.nr2-shot{width:100%;height:100%;object-fit:contain;object-position:center center;display:block;opacity:.97;padding:8px 0}
+.honey-card .show-visual{padding:0;display:block;background:#070a06;position:relative;overflow:hidden}
+.honey-card .show-visual::before{
+  content:"";position:absolute;inset:-8%;z-index:0;pointer-events:none;
+  background:url("assets/honey-menu.png") center/cover no-repeat;
+  filter:blur(28px) brightness(.32) saturate(1.25);
+}
+.honey-card .show-visual img.nr2-shot{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;object-position:center center;display:block;opacity:.97;padding:8px 0}
 .honey-card .show-visual::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:linear-gradient(180deg,rgba(180,255,57,.05),rgba(7,10,6,.42));
 }
 .honey-card .show-ver{color:#d6ff9a;border-color:rgba(180,255,57,.34);background:rgba(8,12,6,.78)}
