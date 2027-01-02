@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>GG 工作室 · 十件自制的东西</title>
-<link rel="icon" type="image/png" href="assets/m_XoeublY2BoSpFVxmXfScNxqsnDd.png" />
-<link rel="apple-touch-icon" href="assets/m_XoeublY2BoSpFVxmXfScNxqsnDd.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="assets/gg-icon.png" />
+<link rel="apple-touch-icon" href="assets/gg-icon.png" />
 <meta name="description" content="GG 工作室只做十件东西：假装成 iOS 26 的手机网页、3D 沙盒《GG's mod》、已停更的假甜瓜沙盒、两个浏览器里跑的 3D 小游戏、一个能蹬墙跑的身法射击、一个 16 关的 2D 传送门、一个六章剧情版的 2D 半条命，一个肉鸽玩法的霓虹深潜，和一个七章剧情的 FPS《蜂鸣协议》。" />
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Grotesk:wght@500;700&family=ZCOOL+KuaiLe&family=Ma+Shan+Zheng&display=swap">
 <style>
@@ -77,7 +77,7 @@ header.scrolled{
   display:grid;place-items:center;padding:3px;
   box-shadow:0 0 22px rgba(57,213,255,.22);transition:transform .4s cubic-bezier(.2,.9,.3,1.3);
 }
-.logo-mark img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 0 5px rgba(57,213,255,.5))}
+.logo-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;image-rendering:pixelated;filter:drop-shadow(0 0 5px rgba(57,213,255,.5))}
 .logo:hover .logo-mark{transform:rotate(-12deg) scale(1.06)}
 .logo small{display:block;font-size:10px;font-weight:500;color:var(--txt-mute);letter-spacing:.22em;text-transform:uppercase;line-height:1.2;margin-top:1px}
 .nav-links{display:flex;align-items:center;gap:4px}
@@ -1279,7 +1279,7 @@ header.scrolled{
 <header id="header">
   <div class="nav">
     <a href="#top" class="logo">
-      <div class="logo-mark"><img src="assets/m_DdDabnH13oIVfvxxn1kc4qbBn4d.png" alt="GG 工作室标志" /></div>
+      <div class="logo-mark"><img src="assets/gg-icon.png" alt="GG 工作室标志" /></div>
       <div>GG 工作室<small>GG Studio</small></div>
     </a>
     <nav class="nav-links">
@@ -2808,7 +2808,7 @@ header.scrolled{
     <div class="foot-top">
       <div class="foot-brand">
         <a href="#top" class="logo">
-          <div class="logo-mark"><img src="assets/m_DdDabnH13oIVfvxxn1kc4qbBn4d.png" alt="GG 工作室标志" /></div>
+          <div class="logo-mark"><img src="assets/gg-icon.png" alt="GG 工作室标志" /></div>
           <div>GG 工作室<small>GG Studio</small></div>
         </a>
         <p>一个人，十件作品，一个还在涨的版本号。全部产出是一个能开机的假 iOS 26、一个用 Godot 做的 3D 沙盒、一条雨夜的赛博小街、一个突入作战小游戏、一个能蹬墙跑的身法射击、一个 16 关的 2D 传送门、一个六章剧情版的 2D 半条命、一个抽词条的肉鸽射击、一个七章剧情的《蜂鸣协议》，和一个停在十一月的甜瓜沙盒。</p>
@@ -3498,22 +3498,13 @@ window.addEventListener('keydown', e => {
     return out.slice(0, 4);
   }
 
+  /* 换句时旧块直接撤掉，不再让上一句拆开往外飘 */
   function clearBlocks(el){
     if(!el) return;
-    const now = performance.now();
-    if(el.style.position !== 'relative') el.style.position = 'relative';
     Array.from(el.querySelectorAll('.lb-k')).forEach(k => {
-      driftSet.forEach(it => { if(it.el === k && it.outAt < 0) it.outAt = now; });
-      /* 旧块立刻脱离文字流，新句才能原地接上，不然会先挤在旧字后面再“跳”回来 */
-      if(getComputedStyle(k).position !== 'absolute'){
-        const pr = el.getBoundingClientRect(), r = k.getBoundingClientRect();
-        k.style.position = 'absolute';
-        k.style.left = (r.left - pr.left) + 'px';
-        k.style.top = (r.top - pr.top) + 'px';
-        k.style.whiteSpace = 'pre';
-      }
+      driftSet.forEach(it => { if(it.el === k) driftSet.delete(it); });
+      k.remove();
     });
-    startDrift();
   }
 
   function paintBlocks(el, text, quiet){
@@ -3534,7 +3525,7 @@ window.addEventListener('keydown', e => {
       driftSet.add({
         el: span,
         dir: LYRIC_DIRS[(base + i) % 4],
-        amp: 2.2 + (i % 2) * 0.7,
+        amp: 1.4 + (i % 2) * 0.4,
         per: 7 + ((base + i) % 3) * 0.9,
         ph: i * 1.7 + base * 0.6,
         inAt: now + i * (quiet ? 30 : 45),
