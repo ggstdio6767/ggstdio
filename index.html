@@ -860,7 +860,7 @@ header.scrolled{
 /* 上一句淡出往上飘，下一句从下面浮上来：位移与透明度全部由 JS 逐帧插值，
    这里绝不能再挂 CSS transition，否则两边互相拉扯会让字半透明地闪（“癫痫”那回事） */
 #lyricBox .lb-line{display:inline-block;will-change:opacity,transform;transition:none!important}
-#lyricBox .lb-k{display:inline-block;will-change:transform;transition:none!important}
+#lyricBox .lb-k{display:inline-block;max-width:100%;will-change:transform;transition:none!important}
 #lyricBox .lb-next{
   font-family:"ZCOOL KuaiLe","Ma Shan Zheng",var(--sans);
   font-size:calc(clamp(15px,1.5vw,22px) * var(--lbfs,1));line-height:1.35;color:var(--lbc-dim);
@@ -3438,8 +3438,11 @@ window.addEventListener('keydown', e => {
   }
   function saveLp(){ try{ localStorage.setItem(LP_KEY, JSON.stringify(LP)); }catch(e){} }
 
-  /* ===== 电脑端歌词：一句拆成 2–4 块积木，每块只沿一个方向极慢漂，同句四方向不重复 ===== */
+  /* ===== 歌词：一句拆成积木块，每块只沿一个方向极慢漂，同句方向不重复；窄屏少拆几块、幅度更小 ===== */
   const DESK_LYRIC = !!(window.matchMedia && window.matchMedia('(min-width:821px) and (pointer:fine)').matches);
+  const BLK_MAX = DESK_LYRIC ? 4 : 2;                 /* 宽屏最多 4 块，手机最多 2 块 */
+  const BLK_AMP = DESK_LYRIC ? 1.4 : 0.9;             /* 漂移幅度 */
+  const BLK_IN  = DESK_LYRIC ? 15 : 7;                /* 入场位移 */
   const LYRIC_DIRS = [[-1,0],[0,1],[1,0],[0,-1]];   /* 左 / 下 / 右 / 上 */
   let lyricSeq = 0;
   const driftSet = new Set();
@@ -3471,11 +3474,12 @@ window.addEventListener('keydown', e => {
   }
   function startDrift(){ if(!driftRAF && driftSet.size) driftRAF = requestAnimationFrame(driftLoop); }
 
-  /* 按字数切 2–4 块，尽量落在空格 / 标点上，别把词切断得太难看 */
+  /* 按字数切块（最多 BLK_MAX 块），尽量落在空格 / 标点上，别把词切断得太难看 */
   function splitBlocks(txt){
     const t = String(txt || '').trim();
     if(!t) return [];
-    const n = t.length <= 9 ? 1 : t.length <= 16 ? 2 : t.length <= 26 ? 3 : 4;
+    let n = t.length <= 9 ? 1 : t.length <= 16 ? 2 : t.length <= 26 ? 3 : 4;
+    n = Math.min(n, BLK_MAX);
     if(n === 1) return [t];
     const isSep = ch => /[\s、，,。.！？!?；;：:…·—\-~～\/|]/.test(ch);
     const marks = [];
@@ -3485,7 +3489,9 @@ window.addEventListener('keydown', e => {
       for(let off = -3; off <= 3; off++){
         const idx = ideal + off;
         if(idx <= 0 || idx >= t.length) continue;
-        const score = ((isSep(t[idx - 1]) || isSep(t[idx])) ? 0 : 2) + Math.abs(off);
+        let score = ((isSep(t[idx - 1]) || isSep(t[idx])) ? 0 : 2) + Math.abs(off);
+        /* 别把英文字母单词从中间劈开 */
+        if(/[A-Za-z]/.test(t[idx - 1]) && /[A-Za-z]/.test(t[idx])) score += 4;
         if(score < bestScore){ bestScore = score; best = idx; }
       }
       if(marks.length && best - marks[marks.length - 1] < 2) continue;
@@ -3525,12 +3531,12 @@ window.addEventListener('keydown', e => {
       driftSet.add({
         el: span,
         dir: LYRIC_DIRS[(base + i) % 4],
-        amp: 1.4 + (i % 2) * 0.4,
+        amp: BLK_AMP + (i % 2) * 0.35,
         per: 7 + ((base + i) % 3) * 0.9,
         ph: i * 1.7 + base * 0.6,
         inAt: now + i * (quiet ? 30 : 45),
         inMs: quiet ? 190 : 300,
-        inAmp: quiet ? 6 : 15,
+        inAmp: quiet ? (BLK_IN * 0.4) : BLK_IN,
         outAt: -1
       });
     });
@@ -3539,16 +3545,11 @@ window.addEventListener('keydown', e => {
 
   function setLineHo(el, text, quiet){
     if(!el) return;
-    if(DESK_LYRIC){
-      if(text){ el.style.display = ''; paintBlocks(el, text, quiet); }
-      else {
-        clearBlocks(el);
-        setTimeout(() => { if(el && !el.textContent.trim()) el.style.display = 'none'; }, 240);
-      }
-      return;
+    if(text){ el.style.display = ''; paintBlocks(el, text, quiet); }
+    else {
+      clearBlocks(el);
+      setTimeout(() => { if(el && !el.textContent.trim()) el.style.display = 'none'; }, 200);
     }
-    if(text){ el.style.display = ''; fadeSwap(el, text, quiet); }
-    else { fadeSwap(el, ''); setTimeout(() => { if(el && !el.textContent) el.style.display = 'none'; }, 320); }
   }
   function renderLyric(i){
     if(!lbCur) return;
