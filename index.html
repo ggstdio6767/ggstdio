@@ -1383,6 +1383,45 @@ header.scrolled{
   .mod-note{font-size:10px}
 }
 
+/* ==================== 彩蛋：会跑的蛋糕（抓住了只有空气） ==================== */
+#cakeRun{
+  position:fixed;left:0;top:0;width:88px;height:auto;z-index:70;
+  opacity:0;pointer-events:none;transform:translate3d(-999px,-999px,0);
+  will-change:transform;cursor:crosshair;
+  filter:drop-shadow(0 12px 20px rgba(0,0,0,.55));
+  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:manipulation;
+  transition:opacity .35s ease;
+}
+#cakeRun.on{opacity:1;pointer-events:auto}
+
+#cakeLie{
+  position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:24px;
+  background:rgba(4,4,6,.78);backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity .32s;
+}
+#cakeLie.on{opacity:1;pointer-events:auto}
+.cake-lie-box{
+  width:min(430px,100%);padding:26px 26px 22px;text-align:center;border-radius:18px;
+  background:linear-gradient(180deg,#15181e,#0c0e12);
+  border:1px solid rgba(180,255,57,.28);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+  transform:translateY(12px) scale(.96);transition:transform .34s cubic-bezier(.2,.9,.3,1.2);
+}
+#cakeLie.on .cake-lie-box{transform:none}
+.cake-lie-box .cl-kick{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--acid);opacity:.85}
+.cake-lie-box h3{font-size:clamp(22px,4.6vw,30px);line-height:1.3;margin:12px 0 4px;color:#fff;font-weight:800}
+.cake-lie-box h3 em{font-style:normal;color:var(--acid)}
+.cake-lie-box .cl-inv{
+  display:inline-flex;align-items:center;gap:8px;margin:16px 0 2px;padding:8px 15px;border-radius:999px;
+  border:1px dashed rgba(255,255,255,.22);font-family:var(--mono);font-size:12px;color:var(--txt-dim);
+}
+.cake-lie-box .cl-inv b{color:#fff;font-weight:700}
+.cake-lie-box p{color:var(--txt-dim);font-size:13px;line-height:1.85;margin:8px 0 0}
+.cake-lie-box .cl-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+@media(max-width:820px){
+  #cakeRun{width:64px}
+  .cake-lie-box{padding:22px 18px 18px}
+}
 </style>
 </head>
 <body>
@@ -4378,5 +4417,145 @@ window.addEventListener('keydown', e => {
 })();
 </script>
 
+  <img id="cakeRun" src="assets/cake-lie.png" alt="一块蛋糕" draggable="false" aria-hidden="true">
+
+  <div id="cakeLie" role="dialog" aria-modal="true" aria-label="蛋糕是个谎言">
+    <div class="cake-lie-box">
+      <div class="cl-kick">ACHIEVEMENT · THE CAKE IS A LIE</div>
+      <h3>蛋糕是<em>个谎言</em>。</h3>
+      <div class="cl-inv">获得物品：<b>空气 ×1</b></div>
+      <p>你按住它了。手上什么也没有 —— 只有空气，背包上限无限。<span id="cakeCount">第一次就抓到了，挺快。</span></p>
+      <div class="cl-btns">
+        <button class="btn btn-primary" id="cakeAgain" type="button">再放一块出来</button>
+        <button class="btn btn-ghost" id="cakeClose" type="button">关掉</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* 彩蛋：会跑的蛋糕 —— 抓住了只有空气 */
+(function(){
+  const cake = document.getElementById('cakeRun');
+  const lie  = document.getElementById('cakeLie');
+  if (!cake || !lie) return;
+  const againBtn = document.getElementById('cakeAgain');
+  const closeBtn = document.getElementById('cakeClose');
+  const countEl  = document.getElementById('cakeCount');
+  const touch = matchMedia('(hover:none)').matches;
+
+  let W = 0, H = 0, cw = 88, ch = 70;
+  let x = 0, y = 0, vx = 0, vy = 0;
+  let tx = 0, ty = 0, repathAt = 0;
+  let alive = false, rafId = 0, lastT = 0, caught = 0, spawnedOnce = false;
+  const ptr = { x: -9999, y: -9999, on: false };
+  const clamp = (v, a, b) => (v < a ? a : (v > b ? b : v));
+
+  function dim(){ W = innerWidth; H = innerHeight; cw = cake.offsetWidth || 88; ch = cake.offsetHeight || 70; }
+  function paint(){ cake.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; }
+  function newTarget(){
+    tx = 26 + Math.random() * Math.max(60, W - cw - 52);
+    ty = 88 + Math.random() * Math.max(60, H - ch - 176);
+    repathAt = performance.now() + 800 + Math.random() * 1500;
+  }
+
+  function spawn(){
+    if (alive || document.body.classList.contains('locked')) return;
+    dim();
+    x = 30 + Math.random() * Math.max(60, W - cw - 60);
+    y = 110 + Math.random() * Math.max(60, H - ch - 190);
+    vx = (Math.random() < 0.5 ? -1 : 1) * 70;
+    vy = (Math.random() < 0.5 ? -1 : 1) * 55;
+    alive = true; lastT = performance.now(); newTarget();
+    cake.style.transition = ''; cake.style.opacity = '';
+    paint();
+    cake.classList.add('on');
+    if (!rafId) rafId = requestAnimationFrame(step);
+  }
+
+  function vanish(){
+    alive = false;
+    cake.style.transition = 'transform .28s ease-in, opacity .28s ease-in';
+    cake.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(.18) rotate(36deg)';
+    cake.style.opacity = '0';
+    setTimeout(function(){
+      cake.classList.remove('on');
+      cake.style.transition = '';
+      cake.style.opacity = '';
+    }, 300);
+  }
+
+  function step(t){
+    rafId = 0;
+    if (!alive) return;
+    if (document.hidden || document.body.classList.contains('locked')){
+      lastT = t; rafId = requestAnimationFrame(step); return;
+    }
+    const dt = Math.min(48, t - lastT) / 1000; lastT = t;
+    const cxm = x + cw / 2, cym = y + ch / 2;
+    let wx = 0, wy = 0, speed = 96;
+
+    if (ptr.on){
+      const dx = cxm - ptr.x, dy = cym - ptr.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const R = touch ? 118 : 150;
+      if (d < R){ const k = 1 - d / R; wx += dx / d * k * 2.6; wy += dy / d * k * 2.6; speed = 300; }
+    }
+    if (t > repathAt || (Math.abs(tx - cxm) < 26 && Math.abs(ty - cym) < 26)) newTarget();
+    const sdx = tx - cxm, sdy = ty - cym, sd = Math.hypot(sdx, sdy) || 1;
+    wx += sdx / sd * 0.9; wy += sdy / sd * 0.9;
+
+    const wl = Math.hypot(wx, wy) || 1;
+    const tvx = wx / wl * speed, tvy = wy / wl * speed;
+    const ease = Math.min(1, dt * (speed > 160 ? 9 : 4.5));
+    vx += (tvx - vx) * ease; vy += (tvy - vy) * ease;
+
+    x += vx * dt; y += vy * dt;
+    if (x < 6){ x = 6; vx = Math.abs(vx); }
+    if (x > W - cw - 6){ x = W - cw - 6; vx = -Math.abs(vx); }
+    if (y < 70){ y = 70; vy = Math.abs(vy); }
+    if (y > H - ch - 14){ y = H - ch - 14; vy = -Math.abs(vy); }
+
+    const spin = clamp(vx * 0.035, -9, 9);
+    cake.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + spin.toFixed(2) + 'deg)';
+    rafId = requestAnimationFrame(step);
+  }
+
+  function showSheet(){
+    countEl.textContent = caught === 1 ? '第一次就抓到了，挺快。' : '这是第 ' + caught + ' 次了。';
+    lie.classList.add('on');
+  }
+  function hideSheet(){ lie.classList.remove('on'); }
+
+  cake.addEventListener('pointerdown', function(e){
+    if (!alive) return;
+    e.preventDefault(); e.stopPropagation();
+    caught++;
+    vanish();
+    setTimeout(showSheet, 200);
+  });
+  closeBtn.addEventListener('click', function(e){ e.stopPropagation(); hideSheet(); });
+  againBtn.addEventListener('click', function(e){ e.stopPropagation(); hideSheet(); setTimeout(spawn, 170); });
+  lie.addEventListener('click', function(e){ if (e.target === lie) hideSheet(); });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape') hideSheet(); });
+
+  addEventListener('pointermove', function(e){ ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
+  addEventListener('pointerdown', function(e){ ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; }, { passive: true });
+  addEventListener('pointerleave', function(){ ptr.on = false; });
+  addEventListener('blur', function(){ ptr.on = false; });
+  addEventListener('resize', function(){
+    dim();
+    x = clamp(x, 6, Math.max(6, W - cw - 6));
+    y = clamp(y, 70, Math.max(70, H - ch - 14));
+    if (alive) paint();
+  });
+
+  function triggerOnce(){ if (spawnedOnce) return; spawnedOnce = true; setTimeout(spawn, 600); }
+  addEventListener('scroll', function(){
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max > 0 && scrollY / max > 0.45) triggerOnce();
+  }, { passive: true });
+  setTimeout(triggerOnce, 22000);
+})();
+</script>
 </body>
 </html>
