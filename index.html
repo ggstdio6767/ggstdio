@@ -308,6 +308,17 @@ h1 .en{font-family:var(--mono);letter-spacing:-.055em}
 /* ==================== 团队 ==================== */
 .team{padding:118px 0}
 .team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:52px}
+.team .who-line{
+  margin-top:18px;padding:16px 20px;max-width:880px;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface);
+  color:var(--txt-dim);font-size:15px;line-height:1.95;letter-spacing:.01em;
+}
+.team .who-line .who-tag{
+  display:inline-block;margin-right:10px;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--acid);
+  border:1px solid rgba(180,255,57,.34);background:rgba(180,255,57,.08);
+  vertical-align:1px;
+}
 .member{border:1px solid var(--line);border-radius:var(--radius);padding:34px 30px;background:var(--surface);display:flex;gap:22px;align-items:flex-start;transition:transform .35s, border-color .35s, background .35s}
 .member:hover{transform:translateY(-5px);border-color:var(--line-strong);background:var(--surface-2)}
 .avatar{
@@ -909,6 +920,7 @@ header.scrolled{
 .lp-tip{font-size:10.8px;color:#63707c;line-height:1.6;border-top:1px solid rgba(255,255,255,.07);padding-top:9px}
 
 @media (max-width:820px){
+  .team .who-line{font-size:13.5px;line-height:1.85;padding:14px 16px}
   #lyricBox{right:12px;top:84px;width:min(78vw,340px)}
   /* 手机端：歌词飘出来时，首屏那个装饰胶囊先让开（只淡出不挪版，按钮不会被挤到跑马灯底下） */
   body.lyric-on .hero .badge{opacity:0;pointer-events:none}
@@ -2719,6 +2731,7 @@ header.scrolled{
         </div>
       </div>
     </div>
+    <p class="who-line reveal"><span class="who-tag">勾勾是谁</span>今年 12 岁，准初中生。爱好是玩游戏、做游戏、搞建模；正经事是讨厌学习、讨厌作业，英语成绩负一级。看完义和团就开始把我当领导了 —— 你问我有多无聊？打开电脑一整天，不知道玩点啥。</p>
   </div>
 </section>
 
