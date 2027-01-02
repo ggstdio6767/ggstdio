@@ -1350,6 +1350,39 @@ header.scrolled{
   .x-card .show-ver{font-size:8.5px;padding:3px 7px}
 }
 
+/* MOD 区：外来关卡/改件，橙色，跟十件的青绿区分开 */
+.mods{padding:118px 0;border-top:1px solid var(--line)}
+.mod-list{display:grid;gap:18px;margin-top:52px}
+.mod-card{
+  position:relative;overflow:hidden;border:1px solid rgba(255,163,57,.26);border-radius:24px;
+  background:linear-gradient(178deg,rgba(255,163,57,.05),rgba(255,255,255,.012) 40%,rgba(255,255,255,0) 72%),var(--surface);
+  padding:36px 38px;transition:border-color .4s,box-shadow .5s;
+}
+.mod-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#ffa339,rgba(255,163,57,0))}
+.mod-card:hover{border-color:rgba(255,163,57,.45);box-shadow:0 30px 70px rgba(255,140,40,.1)}
+.mod-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mod-tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:5px 10px;border-radius:7px;
+  color:#ffcf9a;background:rgba(255,163,57,.12);border:1px solid rgba(255,163,57,.4);
+}
+.mod-src{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--txt-mute)}
+.mod-card h3{font-size:clamp(22px,2.4vw,30px);font-weight:900;letter-spacing:-.03em;line-height:1.3;margin-bottom:14px}
+.mod-card h3 i{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--txt-mute);letter-spacing:.14em;font-weight:500;margin-top:9px}
+.mod-card>p{font-size:15px;color:var(--txt-dim);font-weight:300;line-height:1.9;margin-bottom:26px;max-width:860px}
+.mod-card>p b{color:var(--txt);font-weight:500}
+.mod-foot{display:flex;flex-wrap:wrap;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:22px;margin-top:28px}
+.mod-foot .dl-meta{font-family:var(--mono);font-size:11px;line-height:1.85;color:var(--txt-mute);letter-spacing:.03em}
+.mod-foot .dl-meta b{color:var(--txt-dim);font-weight:500}
+.mod-note{font-family:var(--mono);font-size:11px;line-height:1.75;color:#e0a061;margin-top:16px;max-width:900px}
+@media (max-width:820px){
+  .mods{padding:80px 0}
+  .mod-list{margin-top:34px;gap:14px}
+  .mod-card{padding:24px 20px;border-radius:18px}
+  .mod-card>p{font-size:13.5px;line-height:1.85}
+  .mod-foot{gap:10px;padding-top:16px;margin-top:20px}
+  .mod-note{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -1367,6 +1400,7 @@ header.scrolled{
     <nav class="nav-links">
       <a href="#about">为什么就这十个</a>
       <a href="#work">作品</a>
+      <a href="#mod">MOD</a>
       <a href="#inside">里面有什么</a>
       <a href="#download">下载</a>
       <a href="#team">谁做的</a>
@@ -1379,6 +1413,7 @@ header.scrolled{
   <nav class="mobile-menu" id="mobileMenu">
     <a href="#about">为什么就这十个</a>
     <a href="#work">十件作品</a>
+    <a href="#mod">MOD</a>
     <a href="#inside">里面有什么</a>
     <a href="#download">下载</a>
     <a href="#team">谁做的</a>
@@ -2738,6 +2773,52 @@ header.scrolled{
     </div>
 </section>
 
+<!-- ==================== MOD 区 ==================== -->
+<section class="mods" id="mod">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">模组区 / MOD</div>
+      <h2 class="sec-title">别人做的关卡，也摆在这。</h2>
+      <p class="sec-sub">不是上面那十件，是外面做出来的东西 —— 地图源文件、改件、小工具。能下的都走 GitHub 直链，不挂会过期的短链。</p>
+    </div>
+    <div class="mod-list">
+      <div class="mod-card reveal">
+        <div class="mod-head">
+          <span class="mod-tag">MOD · 地图</span>
+          <span class="mod-src">SOURCE · VMF · HAMMER</span>
+        </div>
+        <h3>《半条命 2》同人序章 · hl3_01_opening<i>HL3 OPENING · FAN LEVEL · SOURCE SDK BASE</i></h3>
+        <p>拿《半条命 2》自己的素材搭的四段关卡：<b>Combine 关押舱</b>出生点 → <b>地下走廊</b> → 高 624 的<b>地表中庭</b>（砖墙、玻璃幕墙、中央平台、集装箱）→ 结尾<b>电梯井</b>。约 60 个几何体、11 种真实材质、7 组灯光、3 段剧情字幕、2 个触发器。给的是 <b>vmf 源文件</b> + 生成器脚本 + 编译脚本，不是双击就能跑的 exe。</p>
+        <dl class="spec-list">
+          <div class="spec"><dt>引擎</dt><dd>Source · HL2</dd></div>
+          <div class="spec"><dt>格式</dt><dd class="hi">VMF 源文件</dd></div>
+          <div class="spec"><dt>内容</dt><dd>4 区 · 60 体块</dd></div>
+          <div class="spec"><dt>体积</dt><dd>13 KB（解压 87 KB）</dd></div>
+          <div class="spec"><dt>要什么</dt><dd>Source SDK 2013</dd></div>
+          <div class="spec"><dt>状态</dt><dd>没编译 · 等 F9</dd></div>
+        </dl>
+        <div class="chips">
+          <span class="chip on">VMF 源文件</span>
+          <span class="chip on">生成器脚本</span>
+          <span class="chip">一键编译.bat</span>
+          <span class="chip">四段流程</span>
+        </div>
+        <div class="mod-foot">
+          <a class="btn btn-primary" href="https://github.com/ggstdio6767/GG-studio-the-Games/releases/download/v1/hl3-01-opening.zip" target="_blank" rel="noopener" download>
+            下载这个关卡 · zip
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+          </a>
+          <div class="dl-meta">
+            <b>13 KB</b> · 解压出 vmf / py / bat / 说明<br>
+            不带 bsp，得自己编一次
+          </div>
+        </div>
+        <p class="mod-note">包里只有 .vmf，没有 .bsp。用半条命 2 自带的 bin\vbsp.exe 命令行编会崩在 “Could not locate 'GameData' key in …\hl2\gameinfo.txt”，那是新版素材改成 vpk 之后 gameinfo 少了 GameData 这一行的老坑，不是地图画错；装免费的 Source SDK 2013，Hammer 里 F9 就通了，或者在控制台 changelevel hl3_01_opening。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ==================== 里面有什么 ==================== -->
 <section class="inside" id="inside">
   <div class="wrap">
@@ -2987,6 +3068,7 @@ header.scrolled{
         <h5>站内</h5>
         <a href="#about">为什么就这十个</a>
         <a href="#work">十件作品</a>
+        <a href="#mod">MOD</a>
         <a href="#inside">里面有什么</a>
         <a href="#download">下载</a>
         <a href="#team">谁做的</a>
