@@ -3748,6 +3748,7 @@ window.addEventListener('keydown', e => {
   const BLK_MAX = DESK_LYRIC ? 4 : 2;                 /* 宽屏最多 4 块，手机最多 2 块 */
   const BLK_AMP = DESK_LYRIC ? 1.4 : 0.9;             /* 漂移幅度 */
   const BLK_IN  = DESK_LYRIC ? 15 : 7;                /* 入场位移 */
+  const BLK_BEAT = DESK_LYRIC ? 1900 : 1600;          /* 每一段的漂移时长（ms），一段动完交给下一段 */
   const LYRIC_DIRS = [[-1,0],[0,1],[1,0],[0,-1]];   /* 左 / 下 / 右 / 上 */
   let lyricSeq = 0;
   const driftSet = new Set();
@@ -3771,7 +3772,16 @@ window.addEventListener('keydown', e => {
       } else if(e.style.opacity !== ''){
         e.style.opacity = '';
       }
-      const wob = Math.sin(((now / 1000) + it.ph) * (Math.PI * 2 / it.per)) * it.amp;
+      const L = it.line;
+      let wob = 0;
+      if(L && L.n > 0){
+        const step = Math.floor((now - L.t0) / L.D);
+        const win = ((step % L.n) + L.n) % L.n;
+        if(win === it.g){
+          const p = ((now - L.t0) % L.D) / L.D;
+          wob = Math.sin(Math.PI * p) * it.amp;   /* 0 → 满幅 → 0，交接处不跳 */
+        }
+      }
       const v = wob + extra, d = it.dir;
       e.style.transform = 'translate3d(' + (d[0] * v).toFixed(2) + 'px,' + (d[1] * v).toFixed(2) + 'px,0)';
     });
@@ -3779,10 +3789,48 @@ window.addEventListener('keydown', e => {
   }
   function startDrift(){ if(!driftRAF && driftSet.size) driftRAF = requestAnimationFrame(driftLoop); }
 
+  /* 按标点/空格分段：一段就是一个积木；段太多就合并最短的相邻段；英文单词之间补不断行空格别粘一起 */
+  function splitByPunct(txt){
+    const t = String(txt || '').trim();
+    if(!t) return [];
+    const isP = ch => /[、，,。.！!？?；;：:…·—]/.test(ch) || /\s/.test(ch);
+    const raw = [];
+    let from = 0;
+    for(let i = 0; i < t.length; i++){
+      if(isP(t[i])){
+        let j = i + 1;
+        while(j < t.length && isP(t[j])) j++;
+        raw.push(t.slice(from, j).replace(/^\s+/, ''));
+        from = j; i = j - 1;
+      }
+    }
+    const tail = t.slice(from).replace(/^\s+/, '');
+    if(tail) raw.push(tail);
+    const segs = raw.filter(x => x.trim());
+    if(segs.length <= 1) return segs.length ? [segs[0].trim()] : [];
+    for(let k = 0; k < segs.length - 1; k++){
+      segs[k] = /\s$/.test(segs[k]) && /^[A-Za-z0-9]/.test(segs[k + 1])
+        ? segs[k].replace(/\s+$/, '\u00a0')
+        : segs[k].replace(/\s+$/, '');
+    }
+    segs[segs.length - 1] = segs[segs.length - 1].replace(/\s+$/, '');
+    while(segs.length > BLK_MAX){
+      let mi = 0, ml = Infinity;
+      for(let i = 0; i < segs.length - 1; i++){
+        const len = segs[i].length + segs[i + 1].length;
+        if(len < ml){ ml = len; mi = i; }
+      }
+      segs.splice(mi, 2, segs[mi] + segs[mi + 1]);
+    }
+    return segs;
+  }
+
   /* 按字数切块（最多 BLK_MAX 块），尽量落在空格 / 标点上，别把词切断得太难看 */
   function splitBlocks(txt){
     const t = String(txt || '').trim();
     if(!t) return [];
+    const punctPiece = splitByPunct(t);
+    if(punctPiece.length > 1) return punctPiece.slice(0, BLK_MAX);
     let n = t.length <= 9 ? 1 : t.length <= 16 ? 2 : t.length <= 26 ? 3 : 4;
     n = Math.min(n, BLK_MAX);
     if(n === 1) return [t];
@@ -3828,6 +3876,7 @@ window.addEventListener('keydown', e => {
     clearBlocks(el);
     const now = performance.now();
     const base = (lyricSeq++) % 4;
+    const line = { n: blocks.length, t0: now, D: BLK_BEAT };
     blocks.forEach((piece, i) => {
       const span = document.createElement('span');
       span.className = 'lb-k';
@@ -3835,10 +3884,10 @@ window.addEventListener('keydown', e => {
       el.appendChild(span);
       driftSet.add({
         el: span,
+        g: i,
+        line: line,
         dir: LYRIC_DIRS[(base + i) % 4],
         amp: BLK_AMP + (i % 2) * 0.35,
-        per: 7 + ((base + i) % 3) * 0.9,
-        ph: i * 1.7 + base * 0.6,
         inAt: now + i * (quiet ? 30 : 45),
         inMs: quiet ? 190 : 300,
         inAmp: quiet ? (BLK_IN * 0.4) : BLK_IN,
