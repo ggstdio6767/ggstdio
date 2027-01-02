@@ -849,6 +849,7 @@ header.scrolled{
 /* 上一句淡出往上飘，下一句从下面浮上来：位移与透明度全部由 JS 逐帧插值，
    这里绝不能再挂 CSS transition，否则两边互相拉扯会让字半透明地闪（“癫痫”那回事） */
 #lyricBox .lb-line{display:inline-block;will-change:opacity,transform;transition:none!important}
+#lyricBox .lb-k{display:inline-block;will-change:transform;transition:none!important}
 #lyricBox .lb-next{
   font-family:"ZCOOL KuaiLe","Ma Shan Zheng",var(--sans);
   font-size:calc(clamp(15px,1.5vw,22px) * var(--lbfs,1));line-height:1.35;color:var(--lbc-dim);
@@ -3423,8 +3424,125 @@ window.addEventListener('keydown', e => {
     st.setProperty('--lbc-glow-b', 'rgba('+r+','+g+','+b+',.16)');
   }
   function saveLp(){ try{ localStorage.setItem(LP_KEY, JSON.stringify(LP)); }catch(e){} }
+
+  /* ===== 电脑端歌词：一句拆成 2–4 块积木，每块只沿一个方向极慢漂，同句四方向不重复 ===== */
+  const DESK_LYRIC = !!(window.matchMedia && window.matchMedia('(min-width:821px) and (pointer:fine)').matches);
+  const LYRIC_DIRS = [[-1,0],[0,1],[1,0],[0,-1]];   /* 左 / 下 / 右 / 上 */
+  let lyricSeq = 0;
+  const driftSet = new Set();
+  let driftRAF = 0;
+  const easeOutC = t => 1 - Math.pow(1 - t, 3);
+
+  function driftLoop(now){
+    driftSet.forEach(it => {
+      const e = it.el;
+      if(!e || !e.isConnected){ driftSet.delete(it); return; }
+      let extra = 0;
+      if(it.outAt >= 0){
+        const k = Math.min(1, (now - it.outAt) / 190);
+        if(k >= 1){ e.remove(); driftSet.delete(it); return; }
+        extra = 22 * easeOutC(k);
+        e.style.opacity = (1 - k).toFixed(3);
+      } else if(now - it.inAt < it.inMs){
+        const k = easeOutC(Math.max(0, (now - it.inAt) / it.inMs));
+        extra = -it.inAmp * (1 - k);
+        e.style.opacity = k.toFixed(3);
+      } else if(e.style.opacity !== ''){
+        e.style.opacity = '';
+      }
+      const wob = Math.sin(((now / 1000) + it.ph) * (Math.PI * 2 / it.per)) * it.amp;
+      const v = wob + extra, d = it.dir;
+      e.style.transform = 'translate3d(' + (d[0] * v).toFixed(2) + 'px,' + (d[1] * v).toFixed(2) + 'px,0)';
+    });
+    driftRAF = driftSet.size ? requestAnimationFrame(driftLoop) : 0;
+  }
+  function startDrift(){ if(!driftRAF && driftSet.size) driftRAF = requestAnimationFrame(driftLoop); }
+
+  /* 按字数切 2–4 块，尽量落在空格 / 标点上，别把词切断得太难看 */
+  function splitBlocks(txt){
+    const t = String(txt || '').trim();
+    if(!t) return [];
+    const n = t.length <= 9 ? 1 : t.length <= 16 ? 2 : t.length <= 26 ? 3 : 4;
+    if(n === 1) return [t];
+    const isSep = ch => /[\s、，,。.！？!?；;：:…·—\-~～\/|]/.test(ch);
+    const marks = [];
+    for(let k = 1; k < n; k++){
+      const ideal = Math.round((t.length * k) / n);
+      let best = ideal, bestScore = 99;
+      for(let off = -3; off <= 3; off++){
+        const idx = ideal + off;
+        if(idx <= 0 || idx >= t.length) continue;
+        const score = ((isSep(t[idx - 1]) || isSep(t[idx])) ? 0 : 2) + Math.abs(off);
+        if(score < bestScore){ bestScore = score; best = idx; }
+      }
+      if(marks.length && best - marks[marks.length - 1] < 2) continue;
+      if(t.length - best < 2) continue;
+      marks.push(best);
+    }
+    marks.push(t.length);
+    const out = []; let from = 0;
+    marks.forEach(m => { const piece = t.slice(from, m).trim(); if(piece) out.push(piece); from = m; });
+    return out.slice(0, 4);
+  }
+
+  function clearBlocks(el){
+    if(!el) return;
+    const now = performance.now();
+    if(el.style.position !== 'relative') el.style.position = 'relative';
+    Array.from(el.querySelectorAll('.lb-k')).forEach(k => {
+      driftSet.forEach(it => { if(it.el === k && it.outAt < 0) it.outAt = now; });
+      /* 旧块立刻脱离文字流，新句才能原地接上，不然会先挤在旧字后面再“跳”回来 */
+      if(getComputedStyle(k).position !== 'absolute'){
+        const pr = el.getBoundingClientRect(), r = k.getBoundingClientRect();
+        k.style.position = 'absolute';
+        k.style.left = (r.left - pr.left) + 'px';
+        k.style.top = (r.top - pr.top) + 'px';
+        k.style.whiteSpace = 'pre';
+      }
+    });
+    startDrift();
+  }
+
+  function paintBlocks(el, text, quiet){
+    if(!el) return;
+    /* 同一句被重复通知时不要拆了重来，否则会看到字在原地重新拼一遍 */
+    if(el.dataset.kText === text && el.querySelector('.lb-k:not([style*="absolute"])')) return;
+    el.dataset.kText = text;
+    const blocks = splitBlocks(text);
+    if(!blocks.length) return;
+    clearBlocks(el);
+    const now = performance.now();
+    const base = (lyricSeq++) % 4;
+    blocks.forEach((piece, i) => {
+      const span = document.createElement('span');
+      span.className = 'lb-k';
+      span.textContent = piece;
+      el.appendChild(span);
+      driftSet.add({
+        el: span,
+        dir: LYRIC_DIRS[(base + i) % 4],
+        amp: 2.2 + (i % 2) * 0.7,
+        per: 7 + ((base + i) % 3) * 0.9,
+        ph: i * 1.7 + base * 0.6,
+        inAt: now + i * (quiet ? 30 : 45),
+        inMs: quiet ? 190 : 300,
+        inAmp: quiet ? 6 : 15,
+        outAt: -1
+      });
+    });
+    startDrift();
+  }
+
   function setLineHo(el, text, quiet){
     if(!el) return;
+    if(DESK_LYRIC){
+      if(text){ el.style.display = ''; paintBlocks(el, text, quiet); }
+      else {
+        clearBlocks(el);
+        setTimeout(() => { if(el && !el.textContent.trim()) el.style.display = 'none'; }, 240);
+      }
+      return;
+    }
     if(text){ el.style.display = ''; fadeSwap(el, text, quiet); }
     else { fadeSwap(el, ''); setTimeout(() => { if(el && !el.textContent) el.style.display = 'none'; }, 320); }
   }
