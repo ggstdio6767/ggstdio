@@ -738,6 +738,54 @@ body.knock{animation:airKnock .3s ease}
 @keyframes airFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (max-width:560px){#air span{font-size:13px}#air i{font-size:11.5px}}
 
+/* ==================== 彩蛋第二关：这里没有游戏 ==================== */
+#nogame{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 50% 40%,#0a0c11 0%,#05060a 72%);
+  opacity:0;transition:opacity .7s ease;
+}
+#nogame.on{opacity:1}
+.ng-wrap{position:relative;width:min(94vw,780px);height:min(78vh,560px)}
+.ng-back{
+  position:absolute;right:0;top:-52px;padding:6px 13px;border-radius:999px;cursor:pointer;
+  font-family:var(--sans);font-size:12px;color:#616a75;background:none;border:1px solid var(--line);
+}
+.ng-back:hover{color:#9aa3ad;border-color:var(--line-strong)}
+.ng-head{position:absolute;left:0;right:0;top:0;text-align:center;pointer-events:none}
+.ng-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.34em;color:#454e5a}
+.ng-title{margin-top:10px;font-family:var(--mono);font-size:clamp(19px,4.2vw,32px);letter-spacing:.2em;color:#c8d1dc}
+.ng-hint{margin-top:12px;font-size:12.5px;line-height:1.9;color:#5b6470}
+.ng-slots{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}
+.ng-slot{
+  width:var(--ngw);height:var(--ngw);border-radius:12px;display:flex;align-items:center;justify-content:center;
+  border:1px dashed rgba(180,255,57,.26);color:rgba(180,255,57,.24);font-family:var(--mono);font-size:calc(var(--ngw) * .5);
+}
+.ng-slot.done{border-style:solid;border-color:rgba(180,255,57,.55);color:transparent}
+.ng-blk{
+  position:absolute;left:0;top:0;width:var(--ngw);height:var(--ngw);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;font-size:calc(var(--ngw) * .56);color:#0a0c11;
+  background:linear-gradient(180deg,#c9ff5e,#8fe02b);border:1px solid rgba(255,255,255,.4);
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px rgba(180,255,57,.2);
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform;z-index:2;
+}
+.ng-blk.grab{cursor:grabbing;box-shadow:0 16px 36px rgba(0,0,0,.6),0 0 28px rgba(180,255,57,.45)}
+.ng-blk.locked{background:linear-gradient(180deg,rgba(201,255,94,.16),rgba(180,255,57,.06));color:#b4ff39;border-color:rgba(180,255,57,.5);box-shadow:none;cursor:default}
+.ng-cursor{
+  position:absolute;left:0;top:0;width:30px;height:30px;z-index:5;will-change:transform;
+  filter:drop-shadow(0 0 10px rgba(255,77,109,.85));cursor:crosshair;touch-action:none;
+}
+.ng-cursor svg{display:block;width:100%;height:100%}
+.ng-cursor.stun{filter:drop-shadow(0 0 12px rgba(180,255,57,.9));opacity:.55;cursor:default}
+.ng-cursor.charge{filter:drop-shadow(0 0 16px rgba(255,77,109,1))}
+.ng-win{
+  position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:rgba(5,6,10,.93);opacity:0;pointer-events:none;transition:opacity .6s;z-index:9999;
+}
+.ng-win.on{opacity:1}
+.ng-win b{font-family:var(--mono);font-size:clamp(22px,5vw,42px);letter-spacing:.18em;color:#b4ff39}
+.ng-win span{font-size:13px;color:#7d8794;letter-spacing:.04em}
+@media (max-width:560px){.ng-hint{font-size:11.5px;line-height:1.8}.ng-back{top:-46px;font-size:11px}.ng-cursor{width:38px;height:38px}}
 /* ==================== 连续曲率（squircle）+ 液态玻璃 ==================== */
 /* 1. 圆角不再"突然接入"：超椭圆连续曲率，支持时自动生效 */
 @supports (corner-shape: squircle){
@@ -3148,20 +3196,277 @@ $('#ggKey').addEventListener('click', openGO);
     });
 
     const total = blocks.length * 95 + 1500;
-    setTimeout(() => {
-      document.body.innerHTML = '';
-      document.body.style.background = '#05060a';
-      const air = document.createElement('div');
-      air.id = 'air';
-      air.innerHTML = '<b>空气</b><span>GG 工作室刚刚把自己删掉了。</span><i>刷新一下，它又回来了。</i>';
-      document.body.appendChild(air);
-      document.body.classList.remove('fading');
-      requestAnimationFrame(() => air.classList.add('on'));
-    }, total);
+    setTimeout(() => { document.body.classList.remove('fading'); startNoGame(); }, total);
   }
 
   logoLinks.forEach(a => a.addEventListener('click', e => { if (dissolving) e.preventDefault(); else bump(); }));
 })();
+
+/* ==================== 彩蛋第二关：字掉下来，自己拼成“这里没有游戏”，鼠标来抢 ==================== */
+function startNoGame(){
+  const PHRASE = '这里没有游戏';
+  document.documentElement.style.overflow = 'hidden';
+  document.body.innerHTML = '';
+  document.body.style.background = '#05060a';
+  document.body.classList.remove('fading');
+
+  const root = document.createElement('div');
+  root.id = 'nogame';
+  root.innerHTML =
+    '<div class="ng-wrap">' +
+      '<button class="ng-back" type="button">算了，回去上班</button>' +
+      '<div class="ng-head">' +
+        '<div class="ng-kicker">彩蛋 / 第二关</div>' +
+        '<div class="ng-title">这里没有游戏</div>' +
+        '<div class="ng-hint">把掉下来的字拖进下面的空格，拼成这句话。<br>有只鼠标会来抢字：拖的时候手快点，或者直接点它一下把它砸晕。</div>' +
+      '</div>' +
+      '<div class="ng-slots"></div>' +
+      '<div class="ng-win"><b>这里有工作室</b><span>句子拼对了，工作室自己长回来了。</span></div>' +
+    '</div>';
+  document.body.appendChild(root);
+  requestAnimationFrame(function(){ root.classList.add('on'); });
+
+  const wrap = root.querySelector('.ng-wrap');
+  const slotBox = root.querySelector('.ng-slots');
+  const winBox = root.querySelector('.ng-win');
+  root.querySelector('.ng-back').addEventListener('click', function(){ location.reload(); });
+
+  function metrics(){
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    const w = Math.max(38, Math.min(64, Math.floor((W - 70) / 6)));
+    document.documentElement.style.setProperty('--ngw', w + 'px');
+    return { W: W, H: H, w: w };
+  }
+  let M = metrics();
+
+  const slots = [];
+  for (let i = 0; i < PHRASE.length; i++){
+    const el = document.createElement('div');
+    el.className = 'ng-slot';
+    el.textContent = PHRASE[i];
+    slotBox.appendChild(el);
+    slots.push({ el: el, ch: PHRASE[i], block: null, left: 0, top: 0, w: M.w });
+  }
+
+  function layoutSlots(){
+    const wr = wrap.getBoundingClientRect();
+    slots.forEach(function(s){
+      const r = s.el.getBoundingClientRect();
+      s.left = r.left - wr.left;
+      s.top = r.top - wr.top;
+      s.w = r.width;
+    });
+  }
+  layoutSlots();
+
+  const blocks = [];
+  for (let i = 0; i < PHRASE.length; i++){
+    const el = document.createElement('div');
+    el.className = 'ng-blk';
+    el.textContent = PHRASE[i];
+    wrap.appendChild(el);
+    const b = {
+      ch: PHRASE[i], el: el, slot: -1, held: false,
+      x: (function(){
+        const lane = Math.max(1, (M.W - M.w - 30) / Math.max(1, PHRASE.length - 1));
+        return 12 + i * lane + (Math.random() - 0.5) * 12;
+      })(),
+      y: -M.w - Math.random() * 320,
+      vx: 0, vy: 0, grabDX: 0, grabDY: 0, pid: -1
+    };
+    blocks.push(b);
+    el.addEventListener('pointerdown', function(e){ onGrab(e, b); });
+  }
+
+  function draw(b){ b.el.style.transform = 'translate3d(' + b.x.toFixed(1) + 'px,' + b.y.toFixed(1) + 'px,0)'; }
+
+  function onGrab(e, b){
+    if (won) return;
+    e.preventDefault();
+    b.held = true; b.pid = e.pointerId;
+    b.el.classList.add('grab');
+    const wr = wrap.getBoundingClientRect();
+    b.grabDX = (e.clientX - wr.left) - b.x;
+    b.grabDY = (e.clientY - wr.top) - b.y;
+    if (b.slot >= 0){
+      slots[b.slot].block = null;
+      slots[b.slot].el.classList.remove('done');
+      b.slot = -1;
+      b.el.classList.remove('locked');
+    }
+    b.el.style.zIndex = '6';
+    try { b.el.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function moveGrab(e){
+    const b = blocks.find(function(x){ return x.held && x.pid === e.pointerId; });
+    if (!b) return;
+    const wr = wrap.getBoundingClientRect();
+    b.x = Math.max(-10, Math.min(M.W - M.w + 10, (e.clientX - wr.left) - b.grabDX));
+    b.y = Math.max(-M.w, Math.min(M.H - M.w, (e.clientY - wr.top) - b.grabDY));
+    b.vx = 0; b.vy = 0;
+  }
+  function dropGrab(e){
+    const b = blocks.find(function(x){ return x.held && x.pid === e.pointerId; });
+    if (!b) return;
+    b.held = false; b.pid = -1;
+    b.el.classList.remove('grab'); b.el.style.zIndex = '2';
+    const cx = b.x + M.w / 2, cy = b.y + M.w / 2;
+    let best = -1, bd = 1e9;
+    slots.forEach(function(s, i){
+      if (s.block || s.ch !== b.ch) return;
+      const d = Math.hypot((s.left + s.w / 2) - cx, (s.top + s.w / 2) - cy);
+      if (d < bd){ bd = d; best = i; }
+    });
+    if (best >= 0 && bd < M.w * 1.1) snap(b, best);
+  }
+  wrap.addEventListener('pointermove', moveGrab);
+  wrap.addEventListener('pointerup', dropGrab);
+  wrap.addEventListener('pointercancel', dropGrab);
+
+  function snap(b, i){
+    const s = slots[i];
+    s.block = b; b.slot = i;
+    b.x = s.left; b.y = s.top; b.vx = 0; b.vy = 0;
+    s.el.classList.add('done');
+    b.el.classList.add('locked');
+    draw(b);
+    checkWin();
+  }
+
+  const cursor = document.createElement('div');
+  cursor.className = 'ng-cursor';
+  cursor.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 2l15 9-6.6 1.3L9.3 20z" fill="#ff4d6d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  wrap.appendChild(cursor);
+  const cur = { x: M.W * 0.8, y: 90, tx: M.W * 0.8, ty: 90, state: 'idle', cd: 2.2, target: null, stun: 0 };
+  function cursorTo(){ cursor.style.transform = 'translate3d(' + cur.x.toFixed(1) + 'px,' + cur.y.toFixed(1) + 'px,0)'; }
+  function pickSpot(){ cur.tx = 24 + Math.random() * Math.max(1, M.W - 90); cur.ty = 60 + Math.random() * (M.H * 0.38); }
+  pickSpot(); cursorTo();
+
+  cursor.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    if (won) return;
+    cur.state = 'stun'; cur.stun = 1.6;
+    cursor.classList.add('stun'); cursor.classList.remove('charge');
+    pickSpot();
+  });
+
+  function pickTarget(){
+    const held = blocks.filter(function(b){ return b.held; });
+    if (held.length) return held[0];
+    const placed = blocks.filter(function(b){ return b.slot >= 0; });
+    if (placed.length && Math.random() < 0.8) return placed[Math.floor(Math.random() * placed.length)];
+    return blocks[Math.floor(Math.random() * blocks.length)];
+  }
+  function knock(b){
+    if (b.slot >= 0){
+      slots[b.slot].block = null;
+      slots[b.slot].el.classList.remove('done');
+      b.slot = -1;
+      b.el.classList.remove('locked');
+      b.el.style.zIndex = '2';
+    }
+    if (b.held){
+      b.held = false; b.pid = -1;
+      b.el.classList.remove('grab'); b.el.style.zIndex = '2';
+    }
+    b.vx = (Math.random() < 0.5 ? -1 : 1) * (240 + Math.random() * 220);
+    b.vy = -(220 + Math.random() * 200);
+  }
+
+  var won = false;
+  function checkWin(){
+    if (won) return;
+    if (!blocks.every(function(b){ return b.slot >= 0; })) return;
+    won = true;
+    cur.state = 'flee'; cur.cd = 1e9;
+    cursor.style.opacity = '0';
+    winBox.classList.add('on');
+    setTimeout(function(){ location.reload(); }, 3000);
+  }
+
+  let last = performance.now();
+  function tick(now){
+    const dt = Math.min(0.033, (now - last) / 1000);
+    last = now;
+    /* 地板压在格子上面一点，别让字块把空格盖住 */
+    const slotTop = (slots[0] && slots[0].top) ? slots[0].top : (M.H - M.w);
+    const floor = Math.max(0, slotTop - M.w - 12);
+
+    /* 落地后互相挤开，别叠成一坨 */
+    for (let i = 0; i < blocks.length; i++){
+      for (let j = i + 1; j < blocks.length; j++){
+        const a = blocks[i], c = blocks[j];
+        if (a.slot >= 0 || c.slot >= 0) continue;
+        const ox = (M.w - Math.abs((a.x + M.w / 2) - (c.x + M.w / 2)));
+        if (ox > 0 && Math.abs(a.y - c.y) < M.w * 0.9){
+          const dir = ((a.x + M.w / 2) < (c.x + M.w / 2)) ? -1 : 1;
+          const push = Math.min(ox * 0.5, 24 * dt * 60 * 0.02 + ox * 0.08);
+          a.x += dir * push * 0.5; c.x -= dir * push * 0.5;
+          a.x = Math.max(0, Math.min(M.W - M.w, a.x));
+          c.x = Math.max(0, Math.min(M.W - M.w, c.x));
+        }
+      }
+    }
+    blocks.forEach(function(b){
+      if (b.held || b.slot >= 0){ draw(b); return; }
+      b.vy += 1900 * dt;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < 0){ b.x = 0; b.vx = Math.abs(b.vx) * 0.6; }
+      if (b.x > M.W - M.w){ b.x = M.W - M.w; b.vx = -Math.abs(b.vx) * 0.6; }
+      if (b.y > floor){
+        b.y = floor;
+        b.vy = -Math.abs(b.vy) * 0.32;
+        b.vx *= 0.9;
+        if (Math.abs(b.vy) < 70) b.vy = 0;
+      }
+      draw(b);
+    });
+
+    if (!won){
+      if (cur.state === 'idle'){
+        cur.cd -= dt;
+        cur.x += (cur.tx - cur.x) * Math.min(1, dt * 3);
+        cur.y += (cur.ty - cur.y) * Math.min(1, dt * 3);
+        if (cur.cd <= 0){
+          const t = pickTarget();
+          if (t){ cur.target = t; cur.state = 'charge'; cursor.classList.add('charge'); }
+        }
+      } else if (cur.state === 'charge'){
+        const t = cur.target;
+        if (!t || t.el.parentNode !== wrap){
+          cur.state = 'idle'; cur.cd = 1.4; cursor.classList.remove('charge');
+        } else {
+          const dx = (t.x + M.w / 2) - (cur.x + 15);
+          const dy = (t.y + M.w / 2) - (cur.y + 15);
+          const d = Math.hypot(dx, dy) || 1;
+          const step = 1180 * dt;
+          cur.x += dx / d * step; cur.y += dy / d * step;
+          if (d < 28){
+            knock(t);
+            cur.state = 'idle'; cur.cd = 2.4 + Math.random() * 1.6;
+            cursor.classList.remove('charge');
+            pickSpot();
+          }
+        }
+      } else if (cur.state === 'stun'){
+        cur.stun -= dt;
+        cur.x += (cur.tx - cur.x) * Math.min(1, dt * 4);
+        cur.y += (cur.ty - cur.y) * Math.min(1, dt * 4);
+        if (cur.stun <= 0){ cur.state = 'idle'; cursor.classList.remove('stun'); cur.cd = 1.6; }
+      }
+      cursorTo();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  window.addEventListener('resize', function(){
+    M = metrics();
+    layoutSlots();
+    slots.forEach(function(s){ if (s.block){ s.block.x = s.left; s.block.y = s.top; draw(s.block); } });
+  });
+}
+
 
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeGO(); return; }
